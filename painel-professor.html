@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IPPCL — Painel do Professor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg-deep:#0a3d2e;--bg-mid:#145c3e;--bg-light:#1e6b4e;
+  --accent:#2e7d32;--accent-glow:#43a85a;
+  --gold:#c9a84c;--gold-lt:#e2c47a;
+  --sidebar-w:260px;--nav-h:62px;
+  --white:#fff;--off-white:#f4f7f5;--border:rgba(0,0,0,.07);
+  --txt-dark:#0d1f16;--txt-mid:#4a6358;--txt-light:#7a9387;
+  --danger:#d32f2f;--warning:#f57c00;--info:#0277bd;--success:#2e7d32;
+  --radius:12px;--radius-lg:18px;
+  --shadow-sm:0 2px 8px rgba(10,61,46,.10);
+  --shadow-md:0 6px 24px rgba(10,61,46,.14);
+  --shadow-lg:0 16px 48px rgba(10,61,46,.20);
+  --tr:all .3s cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--off-white);color:var(--txt-dark);overflow-x:hidden}
+h1,h2,h3,h4,h5{font-family:'Playfair Display',serif}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--off-white)}
+::-webkit-scrollbar-thumb{background:#b0c4b8;border-radius:99px}
+
+.top-nav{height:var(--nav-h);background:var(--bg-deep);display:flex;align-items:center;padding:0 24px;position:fixed;top:0;left:0;right:0;z-index:1000;box-shadow:0 2px 16px rgba(0,0,0,.25);gap:16px}
+.top-nav .brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0}
+.top-nav .brand .ico{width:36px;height:36px;background:linear-gradient(135deg,var(--gold),var(--gold-lt));border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1rem;font-weight:800;color:var(--bg-deep)}
+.top-nav .brand span{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;color:var(--white)}
+.nav-links-top{display:flex;gap:4px;margin-left:28px}
+.nav-links-top a{color:rgba(255,255,255,.65);font-size:.84rem;text-decoration:none;padding:7px 14px;border-radius:8px;transition:var(--tr);font-weight:500}
+.nav-links-top a:hover,.nav-links-top a.active{background:rgba(255,255,255,.10);color:var(--white)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.nav-notif{position:relative;width:36px;height:36px;background:rgba(255,255,255,.08);border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,.7);font-size:.95rem;transition:var(--tr);border:none}
+.nav-notif:hover{background:rgba(255,255,255,.15);color:var(--white)}
+.badge-dot{position:absolute;top:7px;right:7px;width:7px;height:7px;background:var(--gold);border-radius:50%;border:1.5px solid var(--bg-deep)}
+.user-pill{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);padding:6px 14px 6px 8px;border-radius:99px}
+.user-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-lt));display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:var(--bg-deep);flex-shrink:0}
+.user-info strong{display:block;font-size:.82rem;font-weight:600;color:var(--white);line-height:1.2}
+.user-info span{font-size:.7rem;color:rgba(255,255,255,.5)}
+.btn-logout{padding:7px 14px;background:rgba(211,47,47,.18);color:#ff8a80;border:1px solid rgba(211,47,47,.3);border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;transition:var(--tr);font-family:'DM Sans',sans-serif}
+.btn-logout:hover{background:rgba(211,47,47,.3)}
+.hamburger-btn{display:none;background:transparent;border:none;color:var(--white);font-size:1.2rem;cursor:pointer;padding:6px}
+
+.app-body{display:flex;padding-top:var(--nav-h);min-height:100vh}
+.sidebar{width:var(--sidebar-w);background:linear-gradient(175deg,var(--bg-deep) 0%,var(--bg-mid) 100%);position:fixed;top:var(--nav-h);left:0;bottom:0;overflow-y:auto;padding:24px 16px;z-index:900;transition:transform .3s ease;border-right:1px solid rgba(255,255,255,.06)}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15)}
+.sidebar-profile{background:rgba(255,255,255,.06);border-radius:var(--radius);padding:14px;margin-bottom:16px;border:1px solid rgba(255,255,255,.08)}
+.sidebar-profile-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-lt));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;color:var(--bg-deep);margin-bottom:10px}
+.sidebar-profile strong{display:block;font-size:.88rem;color:var(--white);font-weight:600}
+.sidebar-profile span{font-size:.73rem;color:rgba(255,255,255,.45)}
+.role-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(201,168,76,.18);color:var(--gold-lt);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:3px 10px;border-radius:99px;margin-top:6px}
+.sidebar-section-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,.3);padding:0 10px;margin:20px 0 8px}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius);color:rgba(255,255,255,.65);font-size:.86rem;font-weight:500;cursor:pointer;transition:var(--tr);text-decoration:none;margin-bottom:3px;position:relative;border:none;background:transparent;width:100%;text-align:left}
+.sidebar-item i{width:18px;text-align:center;font-size:.88rem;flex-shrink:0}
+.si-badge{margin-left:auto;background:var(--accent-glow);color:var(--white);font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:99px}
+.sidebar-item:hover{background:rgba(255,255,255,.08);color:var(--white)}
+.sidebar-item.active{background:rgba(255,255,255,.13);color:var(--white)}
+.sidebar-item.active::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:3px;background:var(--gold);border-radius:0 2px 2px 0}
+
+.main-content{margin-left:var(--sidebar-w);flex:1;padding:32px;min-height:calc(100vh - var(--nav-h))}
+.panel-section{display:none;animation:panelFadeIn .3s ease}
+.panel-section.active{display:block}
+@keyframes panelFadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.page-header{margin-bottom:28px}
+.page-title{font-size:1.7rem;font-weight:800;color:var(--bg-deep);margin-bottom:4px}
+.page-breadcrumb{font-size:.82rem;color:var(--txt-light);display:flex;align-items:center;gap:6px}
+.page-breadcrumb i{font-size:.7rem}
+
+.stat-card{background:var(--white);border-radius:var(--radius-lg);padding:24px;box-shadow:var(--shadow-sm);border:1px solid var(--border);transition:var(--tr);position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat-card.green::before{background:linear-gradient(90deg,var(--bg-mid),var(--accent-glow))}
+.stat-card.gold::before{background:linear-gradient(90deg,var(--gold),var(--gold-lt))}
+.stat-card.blue::before{background:linear-gradient(90deg,#0277bd,#29b6f6)}
+.stat-card.orange::before{background:linear-gradient(90deg,#f57c00,#ffb74d)}
+.stat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.sc-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:16px}
+.sc-icon.green{background:rgba(46,125,50,.10);color:var(--success)}
+.sc-icon.gold{background:rgba(201,168,76,.12);color:var(--gold)}
+.sc-icon.blue{background:rgba(2,119,189,.10);color:var(--info)}
+.sc-icon.orange{background:rgba(245,124,0,.10);color:var(--warning)}
+.sc-value{font-family:'Playfair Display',serif;font-size:2rem;font-weight:800;color:var(--txt-dark);line-height:1;margin-bottom:4px}
+.sc-label{font-size:.82rem;color:var(--txt-light);font-weight:500}
+.sc-trend{font-size:.75rem;font-weight:600;margin-top:10px;display:flex;align-items:center;gap:4px}
+.sc-trend.down{color:var(--danger)}
+
+.data-card{background:var(--white);border-radius:var(--radius-lg);border:1px solid var(--border);box-shadow:var(--shadow-sm);overflow:hidden}
+.data-card-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.data-card-title{font-size:1rem;font-weight:700;color:var(--txt-dark);display:flex;align-items:center;gap:8px}
+.data-card-title i{color:var(--bg-light);font-size:.9rem}
+.data-card-body{padding:24px}
+
+.tbl{width:100%;border-collapse:collapse;font-size:.86rem}
+.tbl thead th{background:var(--off-white);padding:10px 14px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--txt-mid);border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+.tbl tbody tr{border-bottom:1px solid var(--border);transition:background .2s}
+.tbl tbody tr:hover{background:#f6fbf8}
+.tbl tbody tr:last-child{border-bottom:none}
+.tbl tbody td{padding:12px 14px;color:var(--txt-dark);vertical-align:middle}
+.tbl-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--bg-mid),var(--accent-glow));display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:var(--white);margin-right:8px}
+
+.badge-status{padding:4px 10px;border-radius:99px;font-size:.72rem;font-weight:700}
+.badge-status.ativo{background:rgba(46,125,50,.12);color:var(--success)}
+.badge-status.pendente{background:rgba(245,124,0,.10);color:var(--warning)}
+.badge-status.aprovado{background:rgba(46,125,50,.12);color:var(--success)}
+.badge-status.reprovado{background:rgba(211,47,47,.10);color:var(--danger)}
+
+.btn-act{padding:5px 10px;border-radius:7px;font-size:.76rem;font-weight:600;cursor:pointer;transition:var(--tr);border:none;font-family:'DM Sans',sans-serif}
+.btn-act.edit{background:rgba(2,119,189,.10);color:var(--info)}
+.btn-act.edit:hover{background:rgba(2,119,189,.2)}
+.btn-act.view{background:rgba(46,125,50,.10);color:var(--success)}
+.btn-act.view:hover{background:rgba(46,125,50,.2)}
+
+.btn-primary-custom{padding:10px 22px;background:linear-gradient(135deg,var(--bg-mid),var(--bg-light));color:var(--white);border:none;border-radius:var(--radius);font-size:.86rem;font-weight:700;cursor:pointer;transition:var(--tr);display:inline-flex;align-items:center;gap:8px;font-family:'DM Sans',sans-serif;box-shadow:0 4px 14px rgba(20,92,62,.3);text-decoration:none}
+.btn-primary-custom:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,92,62,.4);color:var(--white)}
+.btn-secondary-custom{padding:10px 22px;background:var(--off-white);color:var(--txt-mid);border:1.5px solid #d0dbd6;border-radius:var(--radius);font-size:.86rem;font-weight:600;cursor:pointer;transition:var(--tr);display:inline-flex;align-items:center;gap:8px;font-family:'DM Sans',sans-serif}
+.btn-secondary-custom:hover{border-color:var(--bg-light);color:var(--bg-deep)}
+
+.search-bar{display:flex;align-items:center;gap:10px;background:var(--off-white);border:1.5px solid #d0dbd6;border-radius:var(--radius);padding:9px 14px;flex:1;max-width:300px;transition:var(--tr)}
+.search-bar i{color:var(--txt-light);font-size:.85rem}
+.search-bar input{border:none;background:transparent;outline:none;width:100%;font-size:.86rem;color:var(--txt-dark);font-family:'DM Sans',sans-serif}
+.search-bar:focus-within{border-color:var(--bg-light);box-shadow:0 0 0 3px rgba(30,107,78,.10)}
+
+.form-label-custom{font-size:.8rem;font-weight:600;color:var(--txt-mid);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.form-control-custom{width:100%;padding:12px 16px;border:1.5px solid #d0dbd6;border-radius:var(--radius);font-size:.92rem;color:var(--txt-dark);background:var(--off-white);transition:var(--tr);outline:none;font-family:'DM Sans',sans-serif}
+.form-control-custom:focus{border-color:var(--bg-light);background:var(--white);box-shadow:0 0 0 3px rgba(30,107,78,.12)}
+.select-custom{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath fill='%234a6358' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.form-group{margin-bottom:16px}
+
+.grade-badge{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:10px;font-weight:800;font-size:1rem}
+.grade-badge.high{background:rgba(46,125,50,.12);color:var(--success)}
+.grade-badge.mid{background:rgba(245,124,0,.10);color:var(--warning)}
+.grade-badge.low{background:rgba(211,47,47,.10);color:var(--danger)}
+
+/* TURMA CARD */
+.turma-card{background:var(--white);border-radius:var(--radius-lg);border:1px solid var(--border);overflow:hidden;transition:var(--tr);box-shadow:var(--shadow-sm)}
+.turma-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.turma-card-header{background:linear-gradient(135deg,var(--bg-mid),var(--bg-light));padding:18px 20px;color:var(--white)}
+.turma-card-header .turma-nome{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;margin-bottom:3px}
+.turma-card-header .turma-curso{font-size:.78rem;opacity:.75}
+.turma-card-body{padding:16px 20px}
+.turma-meta{display:flex;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.turma-meta-item{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--txt-mid)}
+.turma-meta-item i{color:var(--bg-light);font-size:.78rem}
+
+/* MATERIAL */
+.material-item{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)}
+.material-item:last-child{border-bottom:none}
+.mat-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.mat-icon.pdf{background:rgba(211,47,47,.1);color:var(--danger)}
+.mat-icon.ppt{background:rgba(245,124,0,.1);color:var(--warning)}
+.mat-icon.vid{background:rgba(2,119,189,.1);color:var(--info)}
+.mat-icon.link{background:rgba(46,125,50,.1);color:var(--success)}
+.mat-info .mat-title{font-size:.88rem;font-weight:600;color:var(--txt-dark)}
+.mat-info .mat-meta{font-size:.75rem;color:var(--txt-light)}
+.mat-download{margin-left:auto;width:34px;height:34px;border-radius:8px;background:rgba(30,107,78,.08);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--bg-light);transition:var(--tr)}
+.mat-download:hover{background:var(--bg-light);color:var(--white)}
+
+/* UPLOAD ZONE */
+.upload-zone{border:2px dashed #b8d0c4;border-radius:var(--radius);padding:32px;text-align:center;cursor:pointer;transition:var(--tr);background:var(--off-white)}
+.upload-zone:hover{border-color:var(--bg-light);background:rgba(30,107,78,.04)}
+.upload-zone i{font-size:2rem;color:var(--bg-light);margin-bottom:10px;display:block}
+.upload-zone p{font-size:.85rem;color:var(--txt-mid)}
+.upload-zone span{font-size:.78rem;color:var(--txt-light)}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex;animation:modalFadeIn .25s ease}
+@keyframes modalFadeIn{from{opacity:0}to{opacity:1}}
+.modal-box{background:var(--white);border-radius:var(--radius-lg);padding:32px;width:100%;max-width:520px;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:modalSlide .3s ease;max-height:90vh;overflow-y:auto}
+@keyframes modalSlide{from{transform:translateY(-20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.modal-title{font-size:1.15rem;font-weight:800;color:var(--bg-deep);display:flex;align-items:center;gap:10px}
+.modal-title i{color:var(--bg-light)}
+.modal-close{width:32px;height:32px;border-radius:8px;border:none;background:var(--off-white);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--txt-mid);transition:var(--tr)}
+.modal-close:hover{background:#ffe0e0;color:var(--danger)}
+
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px}
+.toast-item{background:var(--white);border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:12px;min-width:280px;animation:toastIn .3s ease;border-left:4px solid var(--success)}
+.toast-item.error{border-left-color:var(--danger)}
+.toast-item.info{border-left-color:var(--info)}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.toast-icon{font-size:1.1rem;color:var(--success)}
+.toast-item.error .toast-icon,.toast-item.info .toast-icon{color:var(--info)}
+.toast-text{font-size:.85rem;font-weight:600;color:var(--txt-dark)}
+
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:850}
+.sidebar-overlay.open{display:block}
+
+@media(max-width:991px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main-content{margin-left:0}
+  .hamburger-btn{display:block}
+  .nav-links-top{display:none}
+}
+@media(max-width:576px){.main-content{padding:20px 16px}}
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <button class="hamburger-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+  <a href="index.html" class="brand">
+    <div class="ico">I</div><span>IPPCL</span>
+  </a>
+  <div class="nav-links-top">
+    <a href="index.html"><i class="fa-solid fa-house me-1"></i>Home</a>
+    <a href="#" class="active"><i class="fa-solid fa-gauge me-1"></i>Dashboard</a>
+    <a href="#" onclick="return false"><i class="fa-solid fa-envelope me-1"></i>Contacto</a>
+  </div>
+  <div class="nav-right">
+    <button class="nav-notif" onclick="showToast('Tens 3 notas pendentes de lançamento.','info')">
+      <i class="fa-regular fa-bell"></i><div class="badge-dot"></div>
+    </button>
+    <div class="user-pill">
+      <div class="user-avatar">AF</div>
+      <div class="user-info">
+        <strong>Ana Fernandes</strong>
+        <span>Professor</span>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="window.location.href='index.html'">
+      <i class="fa-solid fa-right-from-bracket me-1"></i>Sair
+    </button>
+  </div>
+</nav>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<div class="app-body">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-profile">
+      <div class="sidebar-profile-avatar">AF</div>
+      <strong>Ana Fernandes Costa</strong>
+      <span>ana.costa@ippcl.ac.ao</span>
+      <div><div class="role-pill"><i class="fa-solid fa-chalkboard-user"></i> Professor</div></div>
+    </div>
+
+    <div class="sidebar-section-label">Principal</div>
+    <button class="sidebar-item active" onclick="showSection('overview',this)">
+      <i class="fa-solid fa-gauge"></i> Visão Geral
+    </button>
+
+    <div class="sidebar-section-label">Pedagógico</div>
+    <button class="sidebar-item" onclick="showSection('notas',this)">
+      <i class="fa-solid fa-pen-to-square"></i> Lançar Notas <span class="si-badge">24</span>
+    </button>
+    <button class="sidebar-item" onclick="showSection('materiais',this)">
+      <i class="fa-solid fa-folder-open"></i> Materiais Didáticos
+    </button>
+    <button class="sidebar-item" onclick="showSection('alunos',this)">
+      <i class="fa-solid fa-users"></i> Meus Alunos
+    </button>
+    <button class="sidebar-item" onclick="showSection('horario',this)">
+      <i class="fa-solid fa-calendar-week"></i> Meu Horário
+    </button>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- VISÃO GERAL -->
+    <div id="sec-overview" class="panel-section active">
+      <div class="page-header">
+        <h1 class="page-title">Painel do Professor</h1>
+        <div class="page-breadcrumb"><i class="fa-solid fa-house"></i> Home <i class="fa-solid fa-chevron-right"></i> Dashboard</div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <div class="stat-card green"><div class="sc-icon green"><i class="fa-solid fa-door-open"></i></div><div class="sc-value">5</div><div class="sc-label">Minhas Turmas</div></div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat-card blue"><div class="sc-icon blue"><i class="fa-solid fa-users"></i></div><div class="sc-value">183</div><div class="sc-label">Total de Alunos</div></div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat-card orange"><div class="sc-icon orange"><i class="fa-solid fa-hourglass-half"></i></div><div class="sc-value">24</div><div class="sc-label">Notas Pendentes</div><div class="sc-trend down"><i class="fa-solid fa-circle-exclamation"></i> Urgente</div></div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat-card gold"><div class="sc-icon gold"><i class="fa-solid fa-folder-open"></i></div><div class="sc-value">12</div><div class="sc-label">Materiais Enviados</div></div>
+        </div>
+      </div>
+
+      <h5 style="font-size:1rem;font-weight:700;color:var(--bg-deep);margin-bottom:16px;"><i class="fa-solid fa-chalkboard me-2" style="color:var(--bg-light)"></i>Minhas Turmas</h5>
+      <div class="row g-3">
+        <div class="col-md-6 col-xl-4">
+          <div class="turma-card">
+            <div class="turma-card-header">
+              <div class="turma-nome">INF-A 2024</div>
+              <div class="turma-curso">Informática e Sistemas — 1º Ano</div>
+            </div>
+            <div class="turma-card-body">
+              <div class="turma-meta">
+                <div class="turma-meta-item"><i class="fa-solid fa-users"></i> 38 alunos</div>
+                <div class="turma-meta-item"><i class="fa-solid fa-book"></i> Prog. Web</div>
+                <div class="turma-meta-item"><i class="fa-solid fa-location-dot"></i> Sala 12</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn-primary-custom" style="flex:1;padding:8px;font-size:.78rem;" onclick="showSection('notas',null)"><i class="fa-solid fa-pen-to-square"></i> Lançar Notas</button>
+                <button class="btn-secondary-custom" style="padding:8px 12px;font-size:.78rem;" onclick="showSection('materiais',null)"><i class="fa-solid fa-upload"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-xl-4">
+          <div class="turma-card">
+            <div class="turma-card-header" style="background:linear-gradient(135deg,#145c3e,#1a7a50)">
+              <div class="turma-nome">GES-A 2024</div>
+              <div class="turma-curso">Gestão Empresarial — 2º Ano</div>
+            </div>
+            <div class="turma-card-body">
+              <div class="turma-meta">
+                <div class="turma-meta-item"><i class="fa-solid fa-users"></i> 42 alunos</div>
+                <div class="turma-meta-item"><i class="fa-solid fa-book"></i> Contab. Geral</div>
+                <div class="turma-meta-item"><i class="fa-solid fa-location-dot"></i> Sala 08</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn-primary-custom" style="flex:1;padding:8px;font-size:.78rem;" onclick="showSection('notas',null)"><i class="fa-solid fa-pen-to-square"></i> Lançar Notas</button>
+                <button class="btn-secondary-custom" style="padding:8px 12px;font-size:.78rem;" onclick="showSection('materiais',null)"><i class="fa-solid fa-upload"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-xl-4">
+          <div class="turma-card">
+            <div class="turma-card-header" style="background:linear-gradient(135deg,#0a3d2e,#145c3e)">
+              <div class="turma-nome">INF-B 2024</div>
+              <div class="turma-curso">Informática e Sistemas — 1º Ano</div>
+            </div>
+            <div class="turma-card-body">
+              <div class="turma-meta">
+                <div class="turma-meta-item"><i class="fa-solid fa-users"></i> 35 alunos</div>
+                <div class="turma-meta-item"><i class="fa-solid fa-book"></i> Bases de Dados</div>
+                <div class="turma-meta-item"><i class="fa-solid fa-location-dot"></i> Sala 13</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn-primary-custom" style="flex:1;padding:8px;font-size:.78rem;" onclick="showSection('notas',null)"><i class="fa-solid fa-pen-to-square"></i> Lançar Notas</button>
+                <button class="btn-secondary-custom" style="padding:8px 12px;font-size:.78rem;" onclick="showSection('materiais',null)"><i class="fa-solid fa-upload"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LANÇAR NOTAS -->
+    <div id="sec-notas" class="panel-section">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h1 class="page-title">Lançamento de Notas</h1>
+          <div class="page-breadcrumb"><i class="fa-solid fa-house"></i> Home <i class="fa-solid fa-chevron-right"></i> Notas</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <select class="form-control-custom select-custom" style="max-width:200px;font-size:.82rem;padding:9px 30px 9px 12px;" onchange="showToast('Turma: '+this.value,'info')">
+            <option>INF-A 2024 — Prog. Web</option>
+            <option>GES-A 2024 — Contab.</option>
+            <option>INF-B 2024 — Bases Dados</option>
+          </select>
+          <button class="btn-primary-custom" onclick="showToast('Notas guardadas com sucesso!','success')">
+            <i class="fa-solid fa-floppy-disk"></i> Guardar Notas
+          </button>
+        </div>
+      </div>
+      <div class="data-card">
+        <div class="data-card-header"><div class="data-card-title"><i class="fa-solid fa-list-check"></i> Pauta — INF-A 2024 / Programação Web</div></div>
+        <div style="overflow-x:auto">
+          <table class="tbl">
+            <thead><tr><th>#</th><th>Aluno</th><th>Nº BI</th><th>Teste 1 (0–20)</th><th>Teste 2 (0–20)</th><th>Exame (0–20)</th><th>Média</th><th>Situação</th></tr></thead>
+            <tbody id="tblNotas"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MATERIAIS -->
+    <div id="sec-materiais" class="panel-section">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h1 class="page-title">Materiais Didáticos</h1>
+          <div class="page-breadcrumb"><i class="fa-solid fa-house"></i> Home <i class="fa-solid fa-chevron-right"></i> Materiais</div>
+        </div>
+        <button class="btn-primary-custom" onclick="openModal('modalUpload')"><i class="fa-solid fa-upload"></i> Enviar Material</button>
+      </div>
+      <div class="row g-3">
+        <div class="col-lg-5">
+          <div class="data-card">
+            <div class="data-card-header"><div class="data-card-title"><i class="fa-solid fa-cloud-arrow-up"></i> Novo Material</div></div>
+            <div class="data-card-body">
+              <div class="upload-zone" onclick="showToast('Seleccione um ficheiro.','info')">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <p>Arraste ficheiros aqui ou clique para seleccionar</p>
+                <span>PDF, PPT, MP4, DOC — máx. 50MB</span>
+              </div>
+              <div class="form-group" style="margin-top:16px;">
+                <div class="form-label-custom"><i class="fa-solid fa-tag"></i> Título</div>
+                <input class="form-control-custom" type="text" placeholder="Ex: Aula 5 — Normalização"/>
+              </div>
+              <div class="form-group">
+                <div class="form-label-custom"><i class="fa-solid fa-door-open"></i> Turma</div>
+                <select class="form-control-custom select-custom"><option>INF-A 2024</option><option>GES-A 2024</option><option>INF-B 2024</option></select>
+              </div>
+              <button class="btn-primary-custom" style="width:100%;" onclick="showToast('Material enviado com sucesso!','success')">
+                <i class="fa-solid fa-paper-plane"></i> Enviar Material
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="data-card">
+            <div class="data-card-header"><div class="data-card-title"><i class="fa-solid fa-folder-open"></i> Materiais Enviados</div></div>
+            <div class="data-card-body">
+              <div class="material-item"><div class="mat-icon pdf"><i class="fa-solid fa-file-pdf"></i></div><div class="mat-info"><div class="mat-title">Aula 1 — Introdução ao HTML</div><div class="mat-meta">INF-A 2024 · PDF · 2.4MB · 18/06/2024</div></div><button class="mat-download"><i class="fa-solid fa-download"></i></button></div>
+              <div class="material-item"><div class="mat-icon ppt"><i class="fa-solid fa-file-powerpoint"></i></div><div class="mat-info"><div class="mat-title">Aula 3 — CSS Avançado</div><div class="mat-meta">INF-A 2024 · PPT · 5.1MB · 20/06/2024</div></div><button class="mat-download"><i class="fa-solid fa-download"></i></button></div>
+              <div class="material-item"><div class="mat-icon vid"><i class="fa-solid fa-film"></i></div><div class="mat-info"><div class="mat-title">Tutorial — JavaScript DOM</div><div class="mat-meta">INF-B 2024 · Vídeo · 22/06/2024</div></div><button class="mat-download"><i class="fa-solid fa-arrow-up-right-from-square"></i></button></div>
+              <div class="material-item"><div class="mat-icon pdf"><i class="fa-solid fa-file-pdf"></i></div><div class="mat-info"><div class="mat-title">Sebenta — Contabilidade Geral</div><div class="mat-meta">GES-A 2024 · PDF · 8.7MB · 24/06/2024</div></div><button class="mat-download"><i class="fa-solid fa-download"></i></button></div>
+              <div class="material-item"><div class="mat-icon link"><i class="fa-solid fa-link"></i></div><div class="mat-info"><div class="mat-title">Recursos Online — MySQL</div><div class="mat-meta">INF-B 2024 · Link externo · 25/06/2024</div></div><button class="mat-download"><i class="fa-solid fa-arrow-up-right-from-square"></i></button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEUS ALUNOS -->
+    <div id="sec-alunos" class="panel-section">
+      <div class="page-header">
+        <h1 class="page-title">Meus Alunos</h1>
+        <div class="page-breadcrumb"><i class="fa-solid fa-house"></i> Home <i class="fa-solid fa-chevron-right"></i> Alunos</div>
+      </div>
+      <div class="data-card">
+        <div class="data-card-header" style="flex-wrap:wrap;gap:12px;">
+          <div class="data-card-title"><i class="fa-solid fa-users"></i> Lista — INF-A 2024</div>
+          <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Pesquisar aluno..." oninput="filterTable(this,'tblAlunoProf')"/></div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="tbl" id="tblAlunoProf">
+            <thead><tr><th>Nº</th><th>Nome Completo</th><th>Nº BI</th><th>Média Actual</th><th>Faltas</th><th>Situação</th><th>Acção</th></tr></thead>
+            <tbody>
+              <tr><td>001</td><td><span class="tbl-avatar">JL</span>João Mateus Lopes</td><td>005432178LA025</td><td><div class="grade-badge high">16.4</div></td><td>2</td><td><span class="badge-status aprovado">Aprovado</span></td><td><button class="btn-act view"><i class="fa-solid fa-eye"></i> Ver</button></td></tr>
+              <tr><td>002</td><td><span class="tbl-avatar">MC</span>Maria da Conceição</td><td>003218975LA012</td><td><div class="grade-badge high">15.8</div></td><td>0</td><td><span class="badge-status aprovado">Aprovado</span></td><td><button class="btn-act view"><i class="fa-solid fa-eye"></i> Ver</button></td></tr>
+              <tr><td>003</td><td><span class="tbl-avatar">CA</span>Carlos Augusto</td><td>007651234LA044</td><td><div class="grade-badge mid">11.2</div></td><td>5</td><td><span class="badge-status pendente">Em risco</span></td><td><button class="btn-act view"><i class="fa-solid fa-eye"></i> Ver</button></td></tr>
+              <tr><td>004</td><td><span class="tbl-avatar">LG</span>Luísa Gonçalves</td><td>009012456LA078</td><td><div class="grade-badge low">8.5</div></td><td>9</td><td><span class="badge-status reprovado">Reprovado</span></td><td><button class="btn-act view"><i class="fa-solid fa-eye"></i> Ver</button></td></tr>
+              <tr><td>005</td><td><span class="tbl-avatar">RP</span>Rafael Pinto</td><td>001234567LA001</td><td><div class="grade-badge high">18.0</div></td><td>0</td><td><span class="badge-status aprovado">Aprovado</span></td><td><button class="btn-act view"><i class="fa-solid fa-eye"></i> Ver</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- HORÁRIO -->
+    <div id="sec-horario" class="panel-section">
+      <div class="page-header">
+        <h1 class="page-title">Meu Horário</h1>
+        <div class="page-breadcrumb"><i class="fa-solid fa-house"></i> Home <i class="fa-solid fa-chevron-right"></i> Horário</div>
+      </div>
+      <div class="data-card">
+        <div class="data-card-header"><div class="data-card-title"><i class="fa-solid fa-calendar-week"></i> Horário Semanal — 2024/2025</div></div>
+        <div style="overflow-x:auto;padding:20px;">
+          <table class="tbl">
+            <thead><tr><th>Hora</th><th>Segunda</th><th>Terça</th><th>Quarta</th><th>Quinta</th><th>Sexta</th></tr></thead>
+            <tbody>
+              <tr>
+                <td style="font-size:.78rem;color:var(--txt-light);white-space:nowrap;font-weight:600;">08:00–10:00</td>
+                <td><div style="background:rgba(30,107,78,.1);border-radius:8px;padding:8px 10px;font-size:.78rem;font-weight:600;color:var(--bg-deep);">Prog. Web<br><small style="font-weight:400;color:var(--txt-light);">INF-A · Sala 12</small></div></td>
+                <td style="color:var(--txt-light);font-size:.8rem;text-align:center;">—</td>
+                <td><div style="background:rgba(30,107,78,.1);border-radius:8px;padding:8px 10px;font-size:.78rem;font-weight:600;color:var(--bg-deep);">Bases Dados<br><small style="font-weight:400;color:var(--txt-light);">INF-B · Lab. 2</small></div></td>
+                <td style="color:var(--txt-light);font-size:.8rem;text-align:center;">—</td>
+                <td><div style="background:rgba(201,168,76,.1);border-radius:8px;padding:8px 10px;font-size:.78rem;font-weight:600;color:var(--bg-deep);">Contab. Geral<br><small style="font-weight:400;color:var(--txt-light);">GES-A · Sala 08</small></div></td>
+              </tr>
+              <tr>
+                <td style="font-size:.78rem;color:var(--txt-light);font-weight:600;">14:00–16:00</td>
+                <td style="color:var(--txt-light);font-size:.8rem;text-align:center;">—</td>
+                <td><div style="background:rgba(30,107,78,.1);border-radius:8px;padding:8px 10px;font-size:.78rem;font-weight:600;color:var(--bg-deep);">Prog. Web<br><small style="font-weight:400;color:var(--txt-light);">INF-A · Lab. 1</small></div></td>
+                <td style="color:var(--txt-light);font-size:.8rem;text-align:center;">—</td>
+                <td><div style="background:rgba(30,107,78,.1);border-radius:8px;padding:8px 10px;font-size:.78rem;font-weight:600;color:var(--bg-deep);">Bases Dados<br><small style="font-weight:400;color:var(--txt-light);">INF-B · Lab. 2</small></div></td>
+                <td style="color:var(--txt-light);font-size:.8rem;text-align:center;">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL UPLOAD -->
+<div class="modal-overlay" id="modalUpload" onclick="if(event.target===this)closeModal('modalUpload')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title"><i class="fa-solid fa-cloud-arrow-up"></i> Enviar Material Didático</div>
+      <button class="modal-close" onclick="closeModal('modalUpload')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="form-group"><div class="form-label-custom"><i class="fa-solid fa-tag"></i> Título</div><input class="form-control-custom" type="text" placeholder="Ex: Aula 6 — Introdução ao React"/></div>
+    <div class="form-group"><div class="form-label-custom"><i class="fa-solid fa-door-open"></i> Turma</div><select class="form-control-custom select-custom"><option>INF-A 2024</option><option>GES-A 2024</option><option>INF-B 2024</option></select></div>
+    <div class="form-group">
+      <div class="upload-zone" onclick="showToast('Seleccione um ficheiro.','info')">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <p>Clique para seleccionar ou arraste</p>
+        <span>PDF, PPT, MP4 — máx. 50MB</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button class="btn-primary-custom" style="flex:1;" onclick="closeModal('modalUpload');showToast('Material enviado!','success')"><i class="fa-solid fa-paper-plane"></i> Enviar</button>
+      <button class="btn-secondary-custom" onclick="closeModal('modalUpload')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const alunosData = [
+  {num:'001',nome:'João Mateus Lopes',bi:'005432178LA025',t1:16,t2:17,ex:15},
+  {num:'002',nome:'Maria da Conceição',bi:'003218975LA012',t1:14,t2:16,ex:14},
+  {num:'003',nome:'Carlos Augusto',bi:'007651234LA044',t1:11,t2:10,ex:12},
+  {num:'004',nome:'Luísa Gonçalves',bi:'009012456LA078',t1:8,t2:7,ex:9},
+  {num:'005',nome:'Rafael Pinto',bi:'001234567LA001',t1:18,t2:19,ex:17},
+  {num:'006',nome:'Beatriz Correia',bi:'002345678LA002',t1:13,t2:12,ex:14},
+];
+
+function buildNotas() {
+  const tb = document.getElementById('tblNotas');
+  if (!tb) return;
+  tb.innerHTML = alunosData.map(a => {
+    const avg = ((a.t1+a.t2+a.ex)/3).toFixed(1);
+    const cls = avg>=10?'high':'low';
+    const sit = avg>=10?'<span class="badge-status aprovado">Aprovado</span>':'<span class="badge-status reprovado">Reprovado</span>';
+    const ini = a.nome.split(' ').map(n=>n[0]).join('').slice(0,2);
+    return `<tr>
+      <td>${a.num}</td>
+      <td><span class="tbl-avatar">${ini}</span>${a.nome}</td>
+      <td style="font-size:.78rem;color:var(--txt-light)">${a.bi}</td>
+      <td><input class="form-control-custom" type="number" min="0" max="20" value="${a.t1}" style="width:70px;padding:6px 10px;font-size:.84rem" onchange="recalc(this,'avg_${a.num}','sit_${a.num}')"/></td>
+      <td><input class="form-control-custom" type="number" min="0" max="20" value="${a.t2}" style="width:70px;padding:6px 10px;font-size:.84rem" onchange="recalc(this,'avg_${a.num}','sit_${a.num}')"/></td>
+      <td><input class="form-control-custom" type="number" min="0" max="20" value="${a.ex}" style="width:70px;padding:6px 10px;font-size:.84rem" onchange="recalc(this,'avg_${a.num}','sit_${a.num}')"/></td>
+      <td><div class="grade-badge ${cls}" id="avg_${a.num}">${avg}</div></td>
+      <td id="sit_${a.num}">${sit}</td>
+    </tr>`;
+  }).join('');
+}
+
+function recalc(inp, avgId, sitId) {
+  const row = inp.closest('tr');
+  const vals = [...row.querySelectorAll('input[type=number]')].map(i => {
+    let v = parseFloat(i.value)||0;
+    if(v>20){i.value=20;v=20;showToast('Nota máxima é 20.','error')}
+    if(v<0){i.value=0;v=0}
+    return v;
+  });
+  const avg = ((vals[0]+vals[1]+vals[2])/3).toFixed(1);
+  const avgEl = document.getElementById(avgId);
+  const sitEl = document.getElementById(sitId);
+  if(avgEl){avgEl.textContent=avg;avgEl.className='grade-badge '+(parseFloat(avg)>=10?'high':'low')}
+  if(sitEl){sitEl.innerHTML=parseFloat(avg)>=10?'<span class="badge-status aprovado">Aprovado</span>':'<span class="badge-status reprovado">Reprovado</span>'}
+}
+
+function showSection(name, btn) {
+  document.querySelectorAll('.panel-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (name === 'notas') setTimeout(buildNotas, 50);
+  closeSidebarMobile();
+}
+
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+function closeSidebarMobile() {
+  if (window.innerWidth <= 991) {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('open');
+  }
+}
+
+function filterTable(inp, id) {
+  const q = inp.value.toLowerCase();
+  document.querySelectorAll('#'+id+' tbody tr').forEach(r => r.style.display = r.textContent.toLowerCase().includes(q)?'':'none');
+}
+
+function showToast(msg, type='success') {
+  const c = document.getElementById('toastContainer');
+  const icons = {success:'fa-circle-check',error:'fa-circle-xmark',info:'fa-circle-info'};
+  const t = document.createElement('div');
+  t.className = 'toast-item '+(type!=='success'?type:'');
+  t.innerHTML = `<div class="toast-icon"><i class="fa-solid ${icons[type]}"></i></div><div><div class="toast-text">${msg}</div></div>`;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='all .3s';setTimeout(()=>t.remove(),300)},3200);
+}
+</script>
+</body>
+</html>

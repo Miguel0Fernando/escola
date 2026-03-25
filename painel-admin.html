@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IPPCL — Painel do Administrador</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg-deep:#0a3d2e; --bg-mid:#145c3e; --bg-light:#1e6b4e;
+  --accent:#2e7d32; --accent-glow:#43a85a;
+  --gold:#c9a84c; --gold-lt:#e2c47a;
+  --sidebar-w:260px; --nav-h:62px;
+  --white:#fff; --off-white:#f4f7f5;
+  --border:rgba(0,0,0,.07);
+  --txt-dark:#0d1f16; --txt-mid:#4a6358; --txt-light:#7a9387;
+  --danger:#d32f2f; --warning:#f57c00; --info:#0277bd; --success:#2e7d32;
+  --radius:12px; --radius-lg:18px;
+  --shadow-sm:0 2px 8px rgba(10,61,46,.10);
+  --shadow-md:0 6px 24px rgba(10,61,46,.14);
+  --shadow-lg:0 16px 48px rgba(10,61,46,.20);
+  --tr:all .3s cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--off-white);color:var(--txt-dark);overflow-x:hidden}
+h1,h2,h3,h4,h5{font-family:'Playfair Display',serif}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--off-white)}
+::-webkit-scrollbar-thumb{background:#b0c4b8;border-radius:99px}
+
+/* ── TOP NAV ── */
+.top-nav{height:var(--nav-h);background:var(--bg-deep);display:flex;align-items:center;padding:0 24px;position:fixed;top:0;left:0;right:0;z-index:1000;box-shadow:0 2px 16px rgba(0,0,0,.25);gap:16px}
+.top-nav .brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0}
+.top-nav .brand .ico{width:36px;height:36px;background:linear-gradient(135deg,var(--gold),var(--gold-lt));border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1rem;font-weight:800;color:var(--bg-deep)}
+.top-nav .brand span{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;color:var(--white)}
+.nav-links-top{display:flex;gap:4px;margin-left:28px}
+.nav-links-top a{color:rgba(255,255,255,.65);font-size:.84rem;text-decoration:none;padding:7px 14px;border-radius:8px;transition:var(--tr);font-weight:500}
+.nav-links-top a:hover,.nav-links-top a.active{background:rgba(255,255,255,.10);color:var(--white)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.nav-notif{position:relative;width:36px;height:36px;background:rgba(255,255,255,.08);border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,.7);font-size:.95rem;transition:var(--tr);border:none}
+.nav-notif:hover{background:rgba(255,255,255,.15);color:var(--white)}
+.badge-dot{position:absolute;top:7px;right:7px;width:7px;height:7px;background:var(--gold);border-radius:50%;border:1.5px solid var(--bg-deep)}
+.user-pill{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);padding:6px 14px 6px 8px;border-radius:99px;cursor:pointer;transition:var(--tr)}
+.user-pill:hover{background:rgba(255,255,255,.15)}
+.user-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-lt));display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:var(--bg-deep);flex-shrink:0}
+.user-info strong{display:block;font-size:.82rem;font-weight:600;color:var(--white);line-height:1.2}
+.user-info span{font-size:.7rem;color:rgba(255,255,255,.5)}
+.btn-logout{padding:7px 14px;background:rgba(211,47,47,.18);color:#ff8a80;border:1px solid rgba(211,47,47,.3);border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;transition:var(--tr);font-family:'DM Sans',sans-serif}
+.btn-logout:hover{background:rgba(211,47,47,.3);color:#ffcdd2}
+.hamburger-btn{display:none;background:transparent;border:none;color:var(--white);font-size:1.2rem;cursor:pointer;padding:6px}
+
+/* ── LAYOUT ── */
+.app-body{display:flex;padding-top:var(--nav-h);min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar-w);background:linear-gradient(175deg,var(--bg-deep) 0%,var(--bg-mid) 100%);position:fixed;top:var(--nav-h);left:0;bottom:0;overflow-y:auto;padding:24px 16px;z-index:900;transition:transform .3s ease;border-right:1px solid rgba(255,255,255,.06)}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15)}
+.sidebar-profile{background:rgba(255,255,255,.06);border-radius:var(--radius);padding:14px;margin-bottom:16px;border:1px solid rgba(255,255,255,.08)}
+.sidebar-profile-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-lt));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;color:var(--bg-deep);margin-bottom:10px}
+.sidebar-profile strong{display:block;font-size:.88rem;color:var(--white);font-weight:600}
+.sidebar-profile span{font-size:.73rem;color:rgba(255,255,255,.45)}
+.role-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(201,168,76,.18);color:var(--gold-lt);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:3px 10px;border-radius:99px;margin-top:6px}
+.sidebar-section-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,.3);padding:0 10px;margin:20px 0 8px}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius);color:rgba(255,255,255,.65);font-size:.86rem;font-weight:500;cursor:pointer;transition:var(--tr);text-decoration:none;margin-bottom:3px;position:relative;border:none;background:transparent;width:100%;text-align:left}
+.sidebar-item i{width:18px;text-align:center;font-size:.88rem;flex-shrink:0}
+.sidebar-item .si-badge{margin-left:auto;background:var(--accent-glow);color:var(--white);font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:99px}
+.sidebar-item:hover{background:rgba(255,255,255,.08);color:var(--white)}
+.sidebar-item.active{background:rgba(255,255,255,.13);color:var(--white)}
+.sidebar-item.active::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:3px;background:var(--gold);border-radius:0 2px 2px 0}
+
+/* ── MAIN ── */
+.main-content{margin-left:var(--sidebar-w);flex:1;padding:32px;min-height:calc(100vh - var(--nav-h))}
+.panel-section{display:none;animation:panelFadeIn .3s ease}
+.panel-section.active{display:block}
+@keyframes panelFadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.page-header{margin-bottom:28px}
+.page-title{font-size:1.7rem;font-weight:800;color:var(--bg-deep);margin-bottom:4px}
+.page-breadcrumb{font-size:.82rem;color:var(--txt-light);display:flex;align-items:center;gap:6px}
+.page-breadcrumb i{font-size:.7rem}
+
+/* ── STAT CARDS ── */
+.stat-card{background:var(--white);border-radius:var(--radius-lg);padding:24px;box-shadow:var(--shadow-sm);border:1px solid var(--border);transition:var(--tr);position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat-card.green::before{background:linear-gradient(90deg,var(--bg-mid),var(--accent-glow))}
+.stat-card.gold::before{background:linear-gradient(90deg,var(--gold),var(--gold-lt))}
+.stat-card.blue::before{background:linear-gradient(90deg,#0277bd,#29b6f6)}
+.stat-card.orange::before{background:linear-gradient(90deg,#f57c00,#ffb74d)}
+.stat-card.red::before{background:linear-gradient(90deg,#d32f2f,#ef9a9a)}
+.stat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.sc-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:16px}
+.sc-icon.green{background:rgba(46,125,50,.10);color:var(--success)}
+.sc-icon.gold{background:rgba(201,168,76,.12);color:var(--gold)}
+.sc-icon.blue{background:rgba(2,119,189,.10);color:var(--info)}
+.sc-icon.orange{background:rgba(245,124,0,.10);color:var(--warning)}
+.sc-icon.red{background:rgba(211,47,47,.10);color:var(--danger)}
+.sc-value{font-family:'Playfair Display',serif;font-size:2rem;font-weight:800;color:var(--txt-dark);line-height:1;margin-bottom:4px}
+.sc-label{font-size:.82rem;color:var(--txt-light);font-weight:500}
+.sc-trend{font-size:.75rem;font-weight:600;margin-top:10px;display:flex;align-items:center;gap:4px}
+.sc-trend.up{color:var(--success)}
+.sc-trend.down{color:var(--danger)}
+
+/* ── DATA CARDS ── */
+.data-card{background:var(--white);border-radius:var(--radius-lg);border:1px solid var(--border);box-shadow:var(--shadow-sm);overflow:hidden}
+.data-card-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.data-card-title{font-size:1rem;font-weight:700;color:var(--txt-dark);display:flex;align-items:center;gap:8px}
+.data-card-title i{color:var(--bg-light);font-size:.9rem}
+.data-card-body{padding:24px}
+
+/* ── TABLES ── */
+.tbl{width:100%;border-collapse:collapse;font-size:.86rem}
+.tbl thead th{background:var(--off-white);padding:10px 14px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--txt-mid);border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+.tbl tbody tr{border-bottom:1px solid var(--border);transition:background .2s}
+.tbl tbody tr:hover{background:#f6fbf8}
+.tbl tbody tr:last-child{border-bottom:none}
+.tbl tbody td{padding:12px 14px;color:var(--txt-dark);vertical-align:middle}
+.tbl-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--bg-mid),var(--accent-glow));display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:var(--white);margin-right:8px}
+
+/* ── BADGES ── */
+.badge-status{padding:4px 10px;border-radius:99px;font-size:.72rem;font-weight:700;letter-spacing:.3px}
+.badge-status.ativo{background:rgba(46,125,50,.12);color:var(--success)}
+.badge-status.inativo{background:rgba(211,47,47,.10);color:var(--danger)}
+.badge-status.pendente{background:rgba(245,124,0,.10);color:var(--warning)}
+.badge-status.curso{background:rgba(2,119,189,.10);color:var(--info)}
+
+/* ── BUTTONS ── */
+.btn-act{padding:5px 10px;border-radius:7px;font-size:.76rem;font-weight:600;cursor:pointer;transition:var(--tr);border:none;font-family:'DM Sans',sans-serif}
+.btn-act.edit{background:rgba(2,119,189,.10);color:var(--info)}
+.btn-act.edit:hover{background:rgba(2,119,189,.2)}
+.btn-act.del{background:rgba(211,47,47,.10);color:var(--danger)}
+.btn-act.del:hover{background:rgba(211,47,47,.2)}
+.btn-act.view{background:rgba(46,125,50,.10);color:var(--success)}
+.btn-act.view:hover{background:rgba(46,125,50,.2)}
+.btn-primary-custom{padding:10px 22px;background:linear-gradient(135deg,var(--bg-mid),var(--bg-light));color:var(--white);border:none;border-radius:var(--radius);font-size:.86rem;font-weight:700;cursor:pointer;transition:var(--tr);display:inline-flex;align-items:center;gap:8px;font-family:'DM Sans',sans-serif;box-shadow:0 4px 14px rgba(20,92,62,.3);text-decoration:none}
+.btn-primary-custom:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,92,62,.4);color:var(--white)}
+.btn-secondary-custom{padding:10px 22px;background:var(--off-white);color:var(--txt-mid);border:1.5px solid #d0dbd6;border-radius:var(--radius);font-size:.86rem;font-weight:600;cursor:pointer;transition:var(--tr);display:inline-flex;align-items:center;gap:8px;font-family:'DM Sans',sans-serif}
+.btn-secondary-custom:hover{border-color:var(--bg-light);color:var(--bg-deep)}
+
+/* ── SEARCH ── */
+.search-bar{display:flex;align-items:center;gap:10px;background:var(--off-white);border:1.5px solid #d0dbd6;border-radius:var(--radius);padding:9px 14px;font-size:.86rem;flex:1;max-width:300px;transition:var(--tr)}
+.search-bar i{color:var(--txt-light);font-size:.85rem}
+.search-bar input{border:none;background:transparent;outline:none;width:100%;font-size:.86rem;color:var(--txt-dark);font-family:'DM Sans',sans-serif}
+.search-bar:focus-within{border-color:var(--bg-light);box-shadow:0 0 0 3px rgba(30,107,78,.10)}
+
+/* ── FORM ── */
+.form-label-custom{font-size:.8rem;font-weight:600;color:var(--txt-mid);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.form-control-custom{width:100%;padding:12px 16px;border:1.5px solid #d0dbd6;border-radius:var(--radius);font-size:.92rem;color:var(--txt-dark);background:var(--off-white);transition:var(--tr);outline:none;font-family:'DM Sans',sans-serif}
+.form-control-custom:focus{border-color:var(--bg-light);background:var(--white);box-shadow:0 0 0 3px rgba(30,107,78,.12)}
+.select-custom{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath fill='%234a6358' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.form-group{margin-bottom:16px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* ── PROGRESS ── */
+.prog-bar-wrap{margin-bottom:14px}
+.prog-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:.82rem}
+.prog-label .name{font-weight:600;color:var(--txt-dark)}
+.prog-label .val{font-weight:700;color:var(--bg-light)}
+.prog-track{height:8px;background:var(--off-white);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--bg-mid),var(--accent-glow));transition:width 1s ease}
+.prog-fill.gold{background:linear-gradient(90deg,var(--gold),var(--gold-lt))}
+.prog-fill.blue{background:linear-gradient(90deg,#0277bd,#29b6f6)}
+
+/* ── CHARTS ── */
+.chart-container{position:relative;height:260px}
+.chart-container-sm{position:relative;height:200px}
+
+/* ── KPI (Direção style para relatórios) ── */
+.kpi-mini{background:var(--white);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-sm);border:1px solid var(--border);text-align:center}
+.kpi-mini .val{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:800;color:var(--bg-deep)}
+.kpi-mini .lbl{font-size:.8rem;color:var(--txt-light);margin-top:4px}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex;animation:modalFadeIn .25s ease}
+@keyframes modalFadeIn{from{opacity:0}to{opacity:1}}
+.modal-box{background:var(--white);border-radius:var(--radius-lg);padding:32px;width:100%;max-width:520px;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:modalSlide .3s ease;max-height:90vh;overflow-y:auto}
+@keyframes modalSlide{from{transform:translateY(-20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.modal-title{font-size:1.15rem;font-weight:800;color:var(--bg-deep);display:flex;align-items:center;gap:10px}
+.modal-title i{color:var(--bg-light)}
+.modal-close{width:32px;height:32px;border-radius:8px;border:none;background:var(--off-white);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--txt-mid);transition:var(--tr)}
+.modal-close:hover{background:#ffe0e0;color:var(--danger)}
+
+/* ── TOAST ── */
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px}
+.toast-item{background:var(--white);border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:12px;min-width:280px;animation:toastIn .3s ease;border-left:4px solid var(--success)}
+.toast-item.error{border-left-color:var(--danger)}
+.toast-item.info{border-left-color:var(--info)}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.toast-icon{font-size:1.1rem;color:var(--success)}
+.toast-item.error .toast-icon{color:var(--danger)}
+.toast-item.info .toast-icon{color:var(--info)}
+.toast-text{font-size:.85rem;font-weight:600;color:var(--txt-dark)}
+.toast-sub{font-size:.76rem;color:var(--txt-light)}
+
+/* ── SIDEBAR OVERLAY ── */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:850}
+.sidebar-overlay.open{display:block}
+
+/* ── RESPONSIVE ── */
+@media(max-width:991px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main-content{margin-left:0}
+  .hamburger-btn{display:block}
+  .nav-links-top{display:none}
+  .form-row{grid-template-columns:1fr}
+}
+@media(max-width:576px){
+  .main-content{padding:20px 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav">
+  <button class="hamburger-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+  <a href="index.html" class="brand">
+    <div class="ico">I</div>
+    <span>IPPCL</span>
+  </a>
+  <div class="nav-links-top">
+    <a href="index.html"><i class="fa-solid fa-house me-1"></i>Home</a>
+    <a href="#" class="active"><i class="fa-solid fa-gauge me-1"></i>Dashboard</a>
+    <a href="#" onclick="showToast('Página em construção.','info');return false"><i class="fa-solid fa-envelope me-1"></i>Contacto</a>
+  </div>
+  <div class="nav-right">
+    <button class="nav-notif" onclick="showToast('Sem novas notificações.','info')">
+      <i class="fa-regular fa-bell"></i><div class="badge-dot"></div>
+    </button>
+    <button class="nav-notif" onclick="showToast('Definições em breve.','info')">
+      <i class="fa-solid fa-gear"></i>
+    </button>
+    <div class="user-pill">
+      <div class="user-avatar">CA</div>
+      <div class="user-info">
+        <strong>Carlos Administrador</strong>
+        <span>Administrador</span>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="window.location.href='index.html'">
+      <i class="fa-solid fa-right-from-bracket me-1"></i>Sair
+    </button>
+  </div>
+</nav>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<div class="app-body">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-profile">
+      <div class="sidebar-profile-avatar">CA</div>
+      <strong>Carlos Administrador</strong>
+      <span>admin@ippcl.ac.ao</span>
+      <div><div class="role-pill"><i class="fa-solid fa-shield-halved"></i> Administrador</div></div>
+    </div>
+
+    <div class="sidebar-section-label">Principal</div>
+    <button class="sidebar-item active" onclick="showSection('overview',this)">
+      <i class="fa-solid fa-gauge"></i> Visão Geral
+    </button>
+
+    <div class="sidebar-section-label">Gestão</div>
+    <button class="sidebar-item" onclick="showSection('utilizadores',this)">
+      <i class="fa-solid fa-users"></i> Utilizadores <span class="si-badge">247</span>
+    </button>
+    <button class="sidebar-item" onclick="showSection('cursos',this)">
+      <i class="fa-solid fa-graduation-cap"></i> Cursos
+    </button>
+    <button class="sidebar-item" onclick="showSection('turmas',this)">
+      <i class="fa-solid fa-door-open"></i> Turmas
+    </button>
+    <button class="sidebar-item" onclick="showSection('disciplinas',this)">
+      <i class="fa-solid fa-book"></i> Disciplinas
+    </button>
+
+    <div class="sidebar-section-label">Análise</div>
+    <button class="sidebar-item" onclick="showSection('relatorios',this)">
+      <i class="fa-solid fa-chart-bar"></i> Relatórios
+    </button>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+
+    <!-- ══ VISÃO GERAL ══ -->
+    <div id="sec-overview" class="panel-section active">
+      <div class="page-header">
+        <h1 class="page-title">Painel do Administrador</h1>
+        <div class="page-breadcrumb">
+          <i class="fa-solid fa-house"></i> Home
+          <i class="fa-solid fa-chevron-right"></i> Dashboard
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+          <div class="stat-card green">
+            <div class="sc-icon green"><i class="fa-solid fa-users"></i></div>
+            <div class="sc-value">247</div>
+            <div class="sc-label">Total de Utilizadores</div>
+            <div class="sc-trend up"><i class="fa-solid fa-arrow-up"></i> +12 este mês</div>
+          </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <div class="stat-card blue">
+            <div class="sc-icon blue"><i class="fa-solid fa-graduation-cap"></i></div>
+            <div class="sc-value">34</div>
+            <div class="sc-label">Cursos Activos</div>
+            <div class="sc-trend up"><i class="fa-solid fa-arrow-up"></i> +2 este semestre</div>
+          </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <div class="stat-card gold">
+            <div class="sc-icon gold"><i class="fa-solid fa-door-open"></i></div>
+            <div class="sc-value">68</div>
+            <div class="sc-label">Turmas Ativas</div>
+            <div class="sc-trend up"><i class="fa-solid fa-arrow-up"></i> +8 novas</div>
+          </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <div class="stat-card orange">
+            <div class="sc-icon orange"><i class="fa-solid fa-user-graduate"></i></div>
+            <div class="sc-value">1 842</div>
+            <div class="sc-label">Alunos Matriculados</div>
+            <div class="sc-trend up"><i class="fa-solid fa-arrow-up"></i> Taxa de 94%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-lg-7">
+          <div class="data-card">
+            <div class="data-card-header">
+              <div class="data-card-title"><i class="fa-solid fa-chart-line"></i> Matrículas por Mês — 2024</div>
+            </div>
+            <div class="data-card-body">
+              <div class="chart-container"><canvas id="chartMatriculas"></canvas></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="data-card">
+            <div class="data-card-header">
+              <div class="data-card-title"><i class="fa-solid fa-chart-pie"></i> Distribuição por Curso</div>
+            </div>
+            <div class="data-card-body">
+              <div class="chart-container"><canvas id="chartCursosDist"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <div class="data-card">
+            <div class="data-card-header">
+              <div class="data-card-title"><i class="fa-solid fa-clock-rotate-left"></i> Actividade Recente</div>
+              <button class="btn-secondary-custom" style="padding:6px 14px;font-size:.78rem;" onclick="showSection('utilizadores',null)">Ver Tudo</button>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="tbl">
+                <thead><tr><th>Utilizador</th><th>Acção</th><th>Data/Hora</th><th>Estado</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="tbl-avatar">JM</span>João Mateus</td><td>Novo cadastro aluno</td><td>Hoje 14:32</td><td><span class="badge-status ativo">Concluído</span></td></tr>
+                  <tr><td><span class="tbl-avatar">AF</span>Ana Fernandes</td><td>Lançamento de notas</td><td>Hoje 11:18</td><td><span class="badge-status ativo">Concluído</span></td></tr>
+                  <tr><td><span class="tbl-avatar">CR</span>Carlos Rosário</td><td>Matrícula online</td><td>Ontem 16:05</td><td><span class="badge-status pendente">Pendente</span></td></tr>
+                  <tr><td><span class="tbl-avatar">ML</span>Maria Lopes</td><td>Upload material</td><td>Ontem 09:44</td><td><span class="badge-status ativo">Concluído</span></td></tr>
+                  <tr><td><span class="tbl-avatar">PS</span>Pedro Silva</td><td>Criação de turma</td><td>24/06 15:20</td><td><span class="badge-status ativo">Concluído</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="data-card">
+            <div class="data-card-header"><div class="data-card-title"><i class="fa-solid fa-trophy"></i> Desempenho por Curso</div></div>
+            <div class="data-card-body">
+              <div class="prog-bar-wrap"><div class="prog-label"><span class="name">Informática</span><span class="val">15.8</span></div><div class="prog-track"><div class="prog-fill" style="width:79%"></div></div></div>
+              <div class="prog-bar-wrap"><div class="prog-label"><span class="name">Gestão Empresarial</span><span class="val">14.2</span></div><div class="prog-track"><div class="prog-fill" style="width:71%"></div></div></div>
+              <div class="prog-bar-wrap"><div class="prog-label"><span class="name">Enfermagem</span><span class="val">13.9</span></div><div class="prog-track"><div class="prog-fill blue" style="width:69.5%"></div></div></div>
+              <div class="prog-bar-wrap"><div class="prog-label"><span class="name">Direito</span><span class="val">13.1</span></div><div class="prog-track"><div class="prog-fill gold" style="width:65.5%"></div></div></div>
+              <div class="prog-bar-wrap"><div class="prog-label"><span class="name">Contabilidade</span><span class="val">12.8</span></div><div class="prog-track"><div class="prog-fill gold" style="width:64%"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ UTILIZADORES ══ -->
+    <div id="sec-utilizadores" class="panel-section">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h1 class="page-title">Gestão de Utilizadores</h1>
+          <div class="page-breadcrumb"><i class="fa-solid fa-house"></i> Home <i class="fa-solid fa-chevron-right"></i> Utilizadores</div>
+        </div>
+        <button class="btn-primary-custom" onclick="openModal('modalUser')">
+          <i class="fa-solid fa-user-plus"></i> Novo Utilizador
+        </button>
+      </div>
+      <div class="data-card">
+        <div class="data-card-header">
+          <div class="data-card-title"><i class="fa-solid fa-users"></i> Lista de Utilizadores</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Pesquisar..." oninput="filterTable(this,'tblUsers')"/></div>
+            <select class="form-control-custom select-custom" style="max-width:150px;font-size:.82rem;padding:8px 30px 8px 12px;">
+              <option>Todos os tipos</option><option>Aluno</option><option>Professor</option><option>Admin</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="tbl" id="tblUsers">
+            <thead><tr><th>#</th><th>Nome</th><th>Email</th><th>Tipo</th><th>Curso/Dep.</th><th>Estado</th><th>Acções</th></tr></thead>
+            <tbody>
+              <tr><td>001</td><td><span class="tbl-avatar">JM</span>João Mateus Lopes</td><td>joao.lopes@ippcl.ac.ao</td><td><span class="badge-status curso">Aluno</span></td><td>Informática</td><td><span class="badge-status ativo">Activo</span></td><td><button class="btn-act edit" onclick="showToast('A abrir edição...','info')"><i class="fa-solid fa-pen"></i></button> <button class="btn-act view"><i class="fa-solid fa-eye"></i></button> <button class="btn-act del" onclick="showToast('Utilizador suspenso.','error')"><i class="fa-solid fa-ban"></i></button></td></tr>
+              <tr><td>002</td><td><span class="tbl-avatar">AF</span>Ana Fernandes Costa</td><td>ana.costa@ippcl.ac.ao</td><td><span class="badge-status pendente">Professor</span></td><td>Informática</td><td><span class="badge-status ativo">Activo</span></td><td><button class="btn-act edit" onclick="showToast('A abrir edição...','info')"><i class="fa-solid fa-pen"></i></button> <button class="btn-act view"><i class="fa-solid fa-eye"></i></button> <button class="btn-act del" onclick="showToast('Utilizador suspenso.','error')"><i class="fa-solid fa-ban"></i></button></td></tr>
+              <tr><td>003</td><td><span class="tbl-avatar">CR</span>Carlos Rosário</td><td>carlos.rosario@ippcl.ac.ao</td><td><span class="badge-status curso">Aluno</span></td><td>Gestão</td><td><span class="badge-status pendente">Pendente</span></td><td><button class="btn-act edit" onclick="showToast('A abrir edição...','info')"><i class="fa-solid fa-pen"></i></button> <button class="btn-act view"><i class="fa-solid fa-eye"></i></button> <button class="btn-act del" onclick="showToast('Utilizador suspenso.','error')"><i class="fa-solid fa-ban"></i></button></td></tr>
+              <tr><td>004</td><td><span class="tbl-avatar">ML</span>Maria de Lurdes</td><td>m.lurdes@ippcl.ac.ao</td><td><span class="badge-status pendente">Professor</span></td><td>Enfermagem</td><td><span class="badge-status ativo">Activo</span></td><td><button class="btn-act edit" onclick="showToast('A abrir edição...','info')"><i class="fa-solid fa-pen"></i></button> <button class="btn-act view"><i class="fa-solid fa-eye"></i></button> <button class="btn-act del" onclick="showToast('Utilizador suspenso.','error')"><i class="fa-solid fa-ban"></i></button></td></tr>
+              <tr><td>005</td><td><span class="tbl-avatar">PS</span>Pedro da Silva</td><td>pedro.silva@ippcl.ac.ao</td><td><span class="badge-status curso">Aluno</span></td><td>Direito</td><td><span class="badge-status ativo">Activo</span></td><td><button class="btn-act edit" onclick="showToast('A abrir edição...','info')"><i class="fa-solid fa-pen"></i></button> <button class="btn-act view"><i class="fa-solid fa-eye"></i></button> <button class="btn-act del" onclick="showToast('Utilizador suspenso.','error')"><i class="fa-solid fa-ban"></i></button></td></tr>
+              <tr><td>006</td><td><span class="tbl-avatar">LN</span>Luísa Neto</td><td>luisa.neto@ippcl.ac.ao</td><td><span class="badge-status curso">Aluno</span></td><td>Contabilidade</td><td><span class="badge-status inativo">Suspenso</span></td><td><button class="btn-act edit" onclick="showToast('A abrir edição...','info')"><i class="fa-solid fa-pen"></i></button> <button class="btn-act view"><i class="fa-solid fa-eye"></i></button> <button class="btn-act del" onclick="showToast('Utilizador suspenso.','error')"><i class="fa-solid fa-ban"></i></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="data-card-body" style="padding:14px 24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:.82rem;color:var(--txt-light);">Mostrando 6 de 247 utilizadores</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-act edit" style="padding:6px 12px;">← Anterior</button>
+            <button class="btn-act edit" style="padding:6px 12px;">Próximo →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CURSOS ══ -->
+    <div id="sec-cursos" class="panel-section">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h1 class="page-title">Gestão de Cursos</h1>
+          <div class="page-breadcrumb"><i class="fa-solid fa-house"></i> Home <i class="fa-solid fa-chevron-right"></i> Cursos</div>
+        </div>
+        <button class="btn-primary-custom" onclick="openModal('modalCurso')"><i class="fa-solid fa-plus"></i> Novo Curso</button>
+      </div>
+      <div class="row g-3">
+        <div class="col-lg-8">
+          <div class="data-card">
+            <div class="data-card-header">
+              <div class="data-card-title"><i class="fa-solid fa-graduation-cap"></i> Cursos Registados</div>
+              <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Pesquisar curso..."/></div>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="tbl">
+                <thead><tr><th>Código</th><th>Designação</th><th>Duração</th><th>Disciplinas</th><th>Alunos</th><th>Acções</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="badge-status curso">INF</span></td><td><strong>Informática e Sistemas</strong></td><td>4 anos</td><td>38</td><td>423</td><td><button class="btn-act edit" onclick="showToast('A editar curso...','info')"><i class="fa-solid fa-pen"></i> Editar</button> <button class="btn-act del" onclick="showToast('Curso removido.','error')"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><span class="badge-status curso">GES</span></td><td><strong>Gestão Empresarial</strong></td><td>4 anos</td><td>34</td><td>387</td><td><button class="btn-act edit" onclick="showToast('A editar curso...','info')"><i class="fa-solid fa-pen"></i> Editar</button> <button class="btn-act del" onclick="showToast('Curso removido.','error')"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><span class="badge-status curso">ENF</span></td><td><strong>Enfermagem</strong></td><td>4 anos</td><td>42</td><td>312</td><td><button class="btn-act edit" onclick="showToast('A editar curso...','info')"><i class="fa-solid fa-pen"></i> Editar</button> <button class="btn-act del" onclick="showToast('Curso removido.','error')"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><span class="badge-status curso">DIR</span></td><td><strong>Direito</strong></td><td>5 anos</td><td>40</td><td>298</td><td><button class="btn-act edit" onclick="showToast('A editar curso...','info')"><i class="fa-solid fa-pen"></i> Editar</button> <button class="btn-act del" onclick="showToast('Curso removido.','error')"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><span class="badge-status curso">CON</span></td><td><strong>Contabilidade</strong></td><td>4 anos</td><td>36</td><td>267</td><td><button class="btn-act edit" onclick="showToast('A editar curso...','info')"><i class="fa-solid fa-pen"></i> Editar</button> <button class="btn-act del" onclick="showToast('Curso removido.','error')"><i class="fa-solid fa-trash"></i></button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="data-card">
+            <div class="data-card-header"><div class="data-card-title"><i class="fa-solid fa-chart-pie"></i> Alunos por Curso</div></div>
+            <div class="data-card-body"><div class="chart-container-sm"><canvas id="chartCursos2"></canvas></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TURMAS ══ -->
+    <div id="sec-turmas" class="panel-section">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h1 class="page-title">Gestão de Turmas</h1>
+          <div class="page-breadcrumb"><i class="fa-solid fa-house"></i> Home <i class="fa-solid fa-chevron-right"></i> Turmas</div>
+        </div>
+        <button class="btn-primary-custom" onclick="openModal('modalTurma')"><i class="fa-solid fa-plus"></i> Nova Turma</button>
+      </div>
+      <div class="data-card">
+        <div class="data-card-header" style="flex-wrap:wrap;gap:12px;">
+          <div class="data-card-title"><i class="fa-solid fa-door-open"></i> Turmas Activas</div>
+          <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Pesquisar turma..." oninput="filterTable(this,'tblTurmas')"/></div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="tbl" id="tblTurmas">
+            <thead><tr><th>Código</th><th>Designação</th><th>Curso</th><th>Ano/Sem.</th><th>Sala</th><th>Alunos</th><th>Prof. Resp.</th><th>Acções</th></tr></thead>
+            <tbody>
+              <tr><td>T001</td><td><strong>INF-A 2024</strong></td><td>Informática</td><td>1º / 1º</td><td>Sala 12</td><td>38</td><td>Ana Fernandes</td><td><button class="btn-act edit"><i class="fa-solid fa-pen"></i></button> <button class="btn-act view"><i class="fa-solid fa-eye"></i></button> <button class="btn-act del"><i class="fa-solid fa-trash"></i></button></td></tr>
+              <tr><td>T002</td><td><strong>INF-B 2024</strong></td><td>Informática</td><td>1º / 1º</td><td>Sala 13</td><td>35</td><td>Pedro Andrade</td><td><button class="btn-act edit"><i class="fa-solid fa-pen"></i></button> <button class="btn-act view"><i class="fa-solid fa-eye"></i></button> <button class="btn-act del"><i class="fa-solid fa-trash"></i></button></td></tr>
+              <tr><td>T003</td><td><strong>GES-A 2024</strong></td><td>Gestão</td><td>2º / 1º</td><td>Sala 08</td><td>42</td><td>Maria Lopes</td><td><button class="btn-act edit"><i class="fa-solid fa-pen"></i></button> <button class="btn-act view"><i class="fa-solid fa-eye"></i></button> <button class="btn-act del"><i class="fa-solid fa-trash"></i></button></td></tr>
+              <tr><td>T004</td><td><strong>ENF-A 2024</strong></td><td>Enfermagem</td><td>3º / 2º</td><td>Sala 21</td><td>29</td><td>José Nkutu</td><td><button class="btn-act edit"><i class="fa-solid fa-pen"></i></button> <button class="btn-act view"><i class="fa-solid fa-eye"></i></button> <button class="btn-act del"><i class="fa-solid fa-trash"></i></button></td></tr>
+              <tr><td>T005</td><td><strong>DIR-A 2023</strong></td><td>Direito</td><td>4º / 2º</td><td>Anfiteatro A</td><td>56</td><td>Beatriz Tomás</td><td><button class="btn-act edit"><i class="fa-solid fa-pen"></i></button> <button class="btn-act view"><i class="fa-solid fa-eye"></i></button> <button class="btn-act del"><i class="fa-solid fa-trash"></i></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ DISCIPLINAS ══ -->
+    <div id="sec-disciplinas" class="panel-section">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h1 class="page-title">Gestão de Disciplinas</h1>
+          <div class="page-breadcrumb"><i class="fa-solid fa-house"></i> Home <i class="fa-solid fa-chevron-right"></i> Disciplinas</div>
+        </div>
+        <button class="btn-primary-custom" onclick="showToast('Modal de disciplina em breve.','info')"><i class="fa-solid fa-plus"></i> Nova Disciplina</button>
+      </div>
+      <div class="data-card">
+        <div class="data-card-header">
+          <div class="data-card-title"><i class="fa-solid fa-book"></i> Disciplinas Registadas</div>
+          <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Pesquisar disciplina..." oninput="filterTable(this,'tblDisc')"/></div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="tbl" id="tblDisc">
+            <thead><tr><th>Código</th><th>Disciplina</th><th>Curso</th><th>Créditos</th><th>Carga Horária</th><th>Acções</th></tr></thead>
+            <tbody>
+              <tr><td>INF101</td><td><strong>Introdução à Programação</strong></td><td>Informática</td><td>6</td><td>60h</td><td><button class="btn-act edit"><i class="fa-solid fa-pen"></i> Editar</button> <button class="btn-act del"><i class="fa-solid fa-trash"></i></button></td></tr>
+              <tr><td>INF102</td><td><strong>Bases de Dados I</strong></td><td>Informática</td><td>5</td><td>45h</td><td><button class="btn-act edit"><i class="fa-solid fa-pen"></i> Editar</button> <button class="btn-act del"><i class="fa-solid fa-trash"></i></button></td></tr>
+              <tr><td>GES101</td><td><strong>Contabilidade Geral</strong></td><td>Gestão</td><td>6</td><td>60h</td><td><button class="btn-act edit"><i class="fa-solid fa-pen"></i> Editar</button> <button class="btn-act del"><i class="fa-solid fa-trash"></i></button></td></tr>
+              <tr><td>ENF101</td><td><strong>Anatomia Humana</strong></td><td>Enfermagem</td><td>8</td><td>90h</td><td><button class="btn-act edit"><i class="fa-solid fa-pen"></i> Editar</button> <button class="btn-act del"><i class="fa-solid fa-trash"></i></button></td></tr>
+              <tr><td>MAT101</td><td><strong>Matemática Discreta</strong></td><td>Informática</td><td>5</td><td>45h</td><td><button class="btn-act edit"><i class="fa-solid fa-pen"></i> Editar</button> <button class="btn-act del"><i class="fa-solid fa-trash"></i></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ RELATÓRIOS ══ -->
+    <div id="sec-relatorios" class="panel-section">
+      <div class="page-header">
+        <h1 class="page-title">Relatórios Académicos</h1>
+        <div class="page-breadcrumb"><i class="fa-solid fa-house"></i> Home <i class="fa-solid fa-chevron-right"></i> Relatórios</div>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="stat-card green"><div class="sc-icon green"><i class="fa-solid fa-percent"></i></div><div class="sc-value">78.4%</div><div class="sc-label">Taxa de Aprovação Global</div></div></div>
+        <div class="col-md-4"><div class="stat-card blue"><div class="sc-icon blue"><i class="fa-solid fa-star"></i></div><div class="sc-value">13.9</div><div class="sc-label">Média Geral da Instituição</div></div></div>
+        <div class="col-md-4"><div class="stat-card orange"><div class="sc-icon orange"><i class="fa-solid fa-user-xmark"></i></div><div class="sc-value">21.6%</div><div class="sc-label">Taxa de Reprovação</div></div></div>
+      </div>
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <div class="data-card">
+            <div class="data-card-header">
+              <div class="data-card-title"><i class="fa-solid fa-chart-bar"></i> Notas Médias por Curso</div>
+              <button class="btn-secondary-custom" style="font-size:.78rem;padding:7px 14px;" onclick="showToast('A gerar PDF...','info')"><i class="fa-solid fa-file-pdf me-1"></i>Exportar</button>
+            </div>
+            <div class="data-card-body"><div class="chart-container"><canvas id="chartNotasCurso"></canvas></div></div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="data-card">
+            <div class="data-card-header"><div class="data-card-title"><i class="fa-solid fa-chart-line"></i> Evolução de Matrículas</div></div>
+            <div class="data-card-body"><div class="chart-container"><canvas id="chartEvolucao"></canvas></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modalUser" onclick="if(event.target===this)closeModal('modalUser')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title"><i class="fa-solid fa-user-plus"></i> Novo Utilizador</div>
+      <button class="modal-close" onclick="closeModal('modalUser')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label-custom"><i class="fa-solid fa-user"></i> Nome</div><input class="form-control-custom" type="text" placeholder="Nome completo"/></div>
+      <div class="form-group"><div class="form-label-custom"><i class="fa-solid fa-id-card"></i> Nº BI</div><input class="form-control-custom" type="text" placeholder="Ex: 005432178LA025"/></div>
+    </div>
+    <div class="form-group"><div class="form-label-custom"><i class="fa-regular fa-envelope"></i> Email</div><input class="form-control-custom" type="email" placeholder="nome@ippcl.ac.ao"/></div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label-custom"><i class="fa-solid fa-user-tag"></i> Tipo</div><select class="form-control-custom select-custom"><option>Aluno</option><option>Professor</option><option>Admin</option><option>Direção</option></select></div>
+      <div class="form-group"><div class="form-label-custom"><i class="fa-solid fa-graduation-cap"></i> Curso</div><select class="form-control-custom select-custom"><option>Informática</option><option>Gestão</option><option>Enfermagem</option><option>Direito</option></select></div>
+    </div>
+    <div class="form-group"><div class="form-label-custom"><i class="fa-solid fa-lock"></i> Palavra-passe</div><input class="form-control-custom" type="password" placeholder="Mínimo 8 caracteres"/></div>
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button class="btn-primary-custom" style="flex:1;" onclick="closeModal('modalUser');showToast('Utilizador criado com sucesso!','success')"><i class="fa-solid fa-check"></i> Criar</button>
+      <button class="btn-secondary-custom" onclick="closeModal('modalUser')"><i class="fa-solid fa-xmark"></i> Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalTurma" onclick="if(event.target===this)closeModal('modalTurma')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title"><i class="fa-solid fa-door-open"></i> Nova Turma</div>
+      <button class="modal-close" onclick="closeModal('modalTurma')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label-custom"><i class="fa-solid fa-tag"></i> Código</div><input class="form-control-custom" type="text" placeholder="Ex: INF-C 2024"/></div>
+      <div class="form-group"><div class="form-label-custom"><i class="fa-solid fa-graduation-cap"></i> Curso</div><select class="form-control-custom select-custom"><option>Informática</option><option>Gestão</option><option>Enfermagem</option><option>Direito</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label-custom"><i class="fa-solid fa-layer-group"></i> Ano</div><select class="form-control-custom select-custom"><option>1º Ano</option><option>2º Ano</option><option>3º Ano</option><option>4º Ano</option></select></div>
+      <div class="form-group"><div class="form-label-custom"><i class="fa-solid fa-calendar"></i> Semestre</div><select class="form-control-custom select-custom"><option>1º Semestre</option><option>2º Semestre</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label-custom"><i class="fa-solid fa-location-dot"></i> Sala</div><input class="form-control-custom" type="text" placeholder="Ex: Sala 14"/></div>
+      <div class="form-group"><div class="form-label-custom"><i class="fa-solid fa-users"></i> Cap. Máxima</div><input class="form-control-custom" type="number" placeholder="Ex: 40"/></div>
+    </div>
+    <div class="form-group"><div class="form-label-custom"><i class="fa-solid fa-chalkboard-user"></i> Professor Responsável</div><select class="form-control-custom select-custom"><option>Ana Fernandes</option><option>Pedro Andrade</option><option>Maria Lopes</option><option>José Nkutu</option></select></div>
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button class="btn-primary-custom" style="flex:1;" onclick="closeModal('modalTurma');showToast('Turma criada com sucesso!','success')"><i class="fa-solid fa-check"></i> Criar Turma</button>
+      <button class="btn-secondary-custom" onclick="closeModal('modalTurma')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalCurso" onclick="if(event.target===this)closeModal('modalCurso')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title"><i class="fa-solid fa-graduation-cap"></i> Novo Curso</div>
+      <button class="modal-close" onclick="closeModal('modalCurso')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label-custom"><i class="fa-solid fa-tag"></i> Código</div><input class="form-control-custom" placeholder="Ex: PSI"/></div>
+      <div class="form-group"><div class="form-label-custom"><i class="fa-solid fa-layer-group"></i> Duração</div><select class="form-control-custom select-custom"><option>3 anos</option><option>4 anos</option><option>5 anos</option></select></div>
+    </div>
+    <div class="form-group"><div class="form-label-custom"><i class="fa-solid fa-book"></i> Designação</div><input class="form-control-custom" placeholder="Ex: Psicologia"/></div>
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button class="btn-primary-custom" style="flex:1;" onclick="closeModal('modalCurso');showToast('Curso criado com sucesso!','success')"><i class="fa-solid fa-check"></i> Criar Curso</button>
+      <button class="btn-secondary-custom" onclick="closeModal('modalCurso')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const GREEN = ['#145c3e','#1e7d54','#2e9d68','#43a85a','#6dc28a','#9dd9b0'];
+const FONT  = "'DM Sans', sans-serif";
+const TICKS = { font:{family:FONT,size:11}, color:'#7a9387' };
+const GRID  = { color:'rgba(0,0,0,.05)' };
+
+let charts = {};
+
+function makeChart(id, cfg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart(el, cfg);
+}
+
+function initCharts() {
+  makeChart('chartMatriculas', {
+    type:'bar',
+    data:{
+      labels:['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],
+      datasets:[
+        {label:'Matrículas',data:[45,62,89,120,145,188,210,195,230,268,245,182],backgroundColor:GREEN[0],borderRadius:6,borderSkipped:false},
+        {label:'Renovações',data:[30,40,55,80,100,130,150,140,160,190,175,120],backgroundColor:GREEN[2],borderRadius:6,borderSkipped:false}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{family:FONT,size:12},color:'#4a6358'}}},scales:{x:{grid:GRID,ticks:TICKS},y:{grid:GRID,ticks:TICKS}}}
+  });
+  makeChart('chartCursosDist', {
+    type:'doughnut',
+    data:{labels:['Informática','Gestão','Enfermagem','Direito','Contabilidade'],datasets:[{data:[423,387,312,298,267],backgroundColor:GREEN,borderWidth:0,hoverOffset:8}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'bottom',labels:{font:{family:FONT,size:11},color:'#4a6358',padding:12}}}}
+  });
+}
+
+function initRelCharts() {
+  makeChart('chartNotasCurso', {
+    type:'bar',
+    data:{labels:['Informática','Gestão','Enfermagem','Direito','Contabilidade'],datasets:[{label:'Nota Média',data:[15.8,14.2,13.9,13.1,12.8],backgroundColor:GREEN,borderRadius:8,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:GRID,ticks:TICKS},y:{grid:GRID,ticks:TICKS,min:10,max:20}}}
+  });
+  makeChart('chartEvolucao', {
+    type:'line',
+    data:{labels:['2020','2021','2022','2023','2024'],datasets:[{label:'Matrículas',data:[980,1120,1380,1650,1842],borderColor:GREEN[2],backgroundColor:'rgba(46,157,104,.12)',tension:.4,fill:true,pointBackgroundColor:GREEN[1],pointRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:GRID,ticks:TICKS},y:{grid:GRID,ticks:TICKS}}}
+  });
+}
+
+function initCursosChart() {
+  makeChart('chartCursos2', {
+    type:'doughnut',
+    data:{labels:['Informática','Gestão','Enfermagem','Direito','Contabilidade'],datasets:[{data:[423,387,312,298,267],backgroundColor:GREEN,borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{font:{family:FONT,size:10},color:'#4a6358',padding:8}}}}
+  });
+}
+
+function showSection(name, btn) {
+  document.querySelectorAll('.panel-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (name === 'relatorios') setTimeout(initRelCharts, 100);
+  if (name === 'cursos')     setTimeout(initCursosChart, 100);
+  closeSidebarMobile();
+}
+
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+function closeSidebarMobile() {
+  if (window.innerWidth <= 991) {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('open');
+  }
+}
+
+function filterTable(input, id) {
+  const q = input.value.toLowerCase();
+  document.querySelectorAll('#' + id + ' tbody tr').forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+function showToast(msg, type='success') {
+  const c = document.getElementById('toastContainer');
+  const icons = {success:'fa-circle-check',error:'fa-circle-xmark',info:'fa-circle-info'};
+  const t = document.createElement('div');
+  t.className = 'toast-item ' + (type !== 'success' ? type : '');
+  t.innerHTML = `<div class="toast-icon"><i class="fa-solid ${icons[type]}"></i></div><div><div class="toast-text">${msg}</div></div>`;
+  c.appendChild(t);
+  setTimeout(() => { t.style.opacity='0'; t.style.transition='all .3s'; setTimeout(() => t.remove(), 300); }, 3200);
+}
+
+window.addEventListener('DOMContentLoaded', initCharts);
+</script>
+</body>
+</html>

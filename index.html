@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPPCL — Sistema de Gestão Académica</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+  <style>
+    /* ─── CSS Variables ─────────────────────────────── */
+    :root {
+      --forest:       #0a3d2e;
+      --forest-mid:   #0f4a38;
+      --forest-light: #1e6b4e;
+      --forest-glow:  #28a069;
+      --gold:         #c9a84c;
+      --gold-light:   #e2c47a;
+      --cream:        #f8f6f1;
+      --neutral:      #e9ecef;
+      --dark-txt:     #0d1a13;
+      --mid-txt:      #4a5e54;
+      --white:        #ffffff;
+      --card-bg:      rgba(255,255,255,0.72);
+      --shadow-sm:    0 4px 16px rgba(10,61,46,.10);
+      --shadow-md:    0 8px 32px rgba(10,61,46,.16);
+      --shadow-lg:    0 20px 60px rgba(10,61,46,.22);
+      --radius:       14px;
+      --radius-lg:    22px;
+      --transition:   all .35s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ─── Reset / Base ──────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', 'Roboto', sans-serif;
+      background: var(--cream);
+      color: var(--dark-txt);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* ─── Scrollbar ─────────────────────────────────── */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--neutral); }
+    ::-webkit-scrollbar-thumb { background: var(--forest-light); border-radius: 99px; }
+
+    /* ─── Navbar ────────────────────────────────────── */
+    #mainNav {
+      background: var(--forest);
+      padding: 0 0;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      transition: var(--transition);
+      backdrop-filter: blur(12px);
+    }
+
+    #mainNav.scrolled {
+      background: rgba(10,61,46,.97);
+      box-shadow: var(--shadow-md);
+    }
+
+    .nav-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      height: 70px;
+      gap: 24px;
+    }
+
+    /* Logo */
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .nav-logo .logo-icon {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: var(--forest);
+      font-weight: 800;
+      font-family: 'Playfair Display', serif;
+      box-shadow: 0 4px 14px rgba(201,168,76,.4);
+      flex-shrink: 0;
+    }
+
+    .nav-logo .logo-text {
+      line-height: 1.1;
+    }
+
+    .nav-logo .logo-text strong {
+      display: block;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      color: var(--white);
+      letter-spacing: .3px;
+    }
+
+    .nav-logo .logo-text span {
+      font-size: .68rem;
+      color: var(--gold-light);
+      letter-spacing: .6px;
+      text-transform: uppercase;
+    }
+
+    /* Nav links */
+    .nav-links {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: rgba(255,255,255,.78);
+      text-decoration: none;
+      font-size: .87rem;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 8px;
+      transition: var(--transition);
+      letter-spacing: .2px;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--white);
+      background: rgba(255,255,255,.10);
+    }
+
+    /* Nav actions */
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-nav-outline {
+      padding: 8px 20px;
+      border: 1.5px solid rgba(255,255,255,.35);
+      color: var(--white);
+      border-radius: 8px;
+      font-size: .84rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: var(--transition);
+      background: transparent;
+    }
+
+    .btn-nav-outline:hover {
+      border-color: var(--gold);
+      color: var(--gold-light);
+      background: rgba(201,168,76,.08);
+    }
+
+    .btn-nav-primary {
+      padding: 8px 20px;
+      background: linear-gradient(135deg, var(--forest-glow), var(--forest-light));
+      color: var(--white);
+      border-radius: 8px;
+      font-size: .84rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: var(--transition);
+      box-shadow: 0 4px 14px rgba(30,107,78,.45);
+      border: none;
+    }
+
+    .btn-nav-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(30,107,78,.55);
+      color: var(--white);
+    }
+
+    /* Hamburger */
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 6px;
+      margin-left: auto;
+    }
+
+    .nav-hamburger span {
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--white);
+      border-radius: 2px;
+      transition: var(--transition);
+    }
+
+    .mobile-menu {
+      display: none;
+      background: var(--forest-mid);
+      padding: 16px 28px 20px;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+
+    .mobile-menu a {
+      display: block;
+      color: rgba(255,255,255,.82);
+      text-decoration: none;
+      padding: 10px 0;
+      font-size: .9rem;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      transition: var(--transition);
+    }
+
+    .mobile-menu a:hover { color: var(--gold-light); }
+
+    .mobile-menu .mobile-btns {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .mobile-menu .mobile-btns a {
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      text-align: center;
+      flex: 1;
+    }
+
+    .mobile-menu .mobile-btns .m-outline {
+      border: 1.5px solid rgba(255,255,255,.35);
+      color: var(--white);
+    }
+
+    .mobile-menu .mobile-btns .m-primary {
+      background: var(--forest-light);
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    /* ─── Hero ──────────────────────────────────────── */
+    #hero {
+      min-height: 88vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      padding-top: 70px;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(160deg,
+          rgba(10,61,46,.96) 0%,
+          rgba(15,74,56,.90) 38%,
+          rgba(30,107,78,.78) 70%,
+          rgba(10,61,46,.92) 100%);
+      z-index: 1;
+    }
+
+    /* Animated mesh background */
+    .hero-mesh {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 30%, rgba(40,160,105,.25) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 70%, rgba(201,168,76,.12) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 40% at 60% 10%, rgba(30,107,78,.3) 0%, transparent 50%);
+      z-index: 0;
+      animation: meshShift 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes meshShift {
+      0%   { opacity: .7; transform: scale(1); }
+      100% { opacity: 1;  transform: scale(1.06); }
+    }
+
+    /* Subtle grid pattern */
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      z-index: 0;
+    }
+
+    /* Floating shapes */
+    .hero-shape {
+      position: absolute;
+      border-radius: 50%;
+      opacity: .08;
+      animation: floatShape 8s ease-in-out infinite;
+    }
+
+    .hero-shape-1 {
+      width: 500px; height: 500px;
+      background: var(--gold);
+      right: -120px; top: -120px;
+      animation-delay: 0s;
+    }
+
+    .hero-shape-2 {
+      width: 300px; height: 300px;
+      background: var(--forest-glow);
+      right: 20%; bottom: -80px;
+      animation-delay: 3s;
+    }
+
+    .hero-shape-3 {
+      width: 180px; height: 180px;
+      background: var(--white);
+      left: 10%; top: 20%;
+      animation-delay: 5s;
+    }
+
+    @keyframes floatShape {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50%       { transform: translateY(-30px) rotate(8deg); }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 80px 28px;
+      width: 100%;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(201,168,76,.18);
+      border: 1px solid rgba(201,168,76,.35);
+      color: var(--gold-light);
+      padding: 6px 16px;
+      border-radius: 99px;
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-badge i { font-size: .7rem; }
+
+    .hero-title {
+      font-size: clamp(2.4rem, 5.5vw, 4rem);
+      color: var(--white);
+      line-height: 1.12;
+      margin-bottom: 20px;
+      font-weight: 800;
+      text-shadow: 0 4px 24px rgba(0,0,0,.3);
+    }
+
+    .hero-title .highlight {
+      color: var(--gold-light);
+      position: relative;
+      display: inline-block;
+    }
+
+    .hero-title .highlight::after {
+      content: '';
+      position: absolute;
+      bottom: 2px; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      border-radius: 2px;
+    }
+
+    .hero-subtitle {
+      font-size: 1.1rem;
+      color: rgba(255,255,255,.72);
+      max-width: 580px;
+      line-height: 1.7;
+      margin-bottom: 40px;
+      font-weight: 300;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-hero-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 36px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      color: var(--forest);
+      font-weight: 700;
+      font-size: .96rem;
+      border-radius: var(--radius);
+      text-decoration: none;
+      transition: var(--transition);
+      box-shadow: 0 8px 28px rgba(201,168,76,.5);
+      letter-spacing: .2px;
+    }
+
+    .btn-hero-primary:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 16px 40px rgba(201,168,76,.6);
+      color: var(--forest);
+    }
+
+    .btn-hero-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 36px;
+      border: 2px solid rgba(255,255,255,.45);
+      color: var(--white);
+      font-weight: 600;
+      font-size: .96rem;
+      border-radius: var(--radius);
+      text-decoration: none;
+      transition: var(--transition);
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-hero-outline:hover {
+      border-color: var(--white);
+      background: rgba(255,255,255,.12);
+      color: var(--white);
+      transform: translateY(-3px);
+    }
+
+    /* Stats row */
+    .hero-stats {
+      display: flex;
+      gap: 40px;
+      margin-top: 64px;
+      flex-wrap: wrap;
+    }
+
+    .hero-stat {
+      text-align: left;
+    }
+
+    .hero-stat .num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      line-height: 1;
+    }
+
+    .hero-stat .lbl {
+      font-size: .78rem;
+      color: rgba(255,255,255,.55);
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      margin-top: 4px;
+    }
+
+    .hero-divider {
+      width: 1px;
+      background: rgba(255,255,255,.15);
+      height: 50px;
+      align-self: center;
+    }
+
+    /* Placeholder image side */
+    .hero-image-placeholder {
+      position: relative;
+      z-index: 2;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: var(--shadow-lg);
+      background: rgba(255,255,255,.06);
+      backdrop-filter: blur(16px);
+      min-height: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .hero-image-placeholder i {
+      font-size: 3.5rem;
+      color: rgba(201,168,76,.5);
+    }
+
+    .hero-image-placeholder p {
+      color: rgba(255,255,255,.45);
+      font-size: .85rem;
+      line-height: 1.5;
+      font-style: italic;
+    }
+
+    .hero-image-placeholder .img-label {
+      font-size: .72rem;
+      color: rgba(201,168,76,.5);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      border: 1px solid rgba(201,168,76,.2);
+      padding: 5px 14px;
+      border-radius: 99px;
+    }
+
+    /* ─── Section commons ───────────────────────────── */
+    .section-pad { padding: 96px 0; }
+
+    .section-label {
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--forest-light);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-label::before {
+      content: '';
+      width: 28px; height: 2px;
+      background: var(--forest-light);
+      display: block;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 3.5vw, 2.7rem);
+      font-weight: 800;
+      color: var(--dark-txt);
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+
+    .section-sub {
+      font-size: 1rem;
+      color: var(--mid-txt);
+      max-width: 540px;
+      line-height: 1.7;
+    }
+
+    .container-custom {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* ─── Features Section ──────────────────────────── */
+    #funcionalidades {
+      background: var(--cream);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+      margin-top: 56px;
+    }
+
+    .feat-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(10,61,46,.08);
+      border-radius: var(--radius-lg);
+      padding: 34px 26px;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+      cursor: default;
+      backdrop-filter: blur(10px);
+    }
+
+    .feat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--forest-light), var(--forest-glow));
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .feat-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-lg);
+      border-color: rgba(30,107,78,.18);
+      background: var(--white);
+    }
+
+    .feat-card:hover::before { opacity: 1; }
+
+    .feat-icon {
+      width: 66px; height: 66px;
+      border-radius: 16px;
+      background: rgba(30,107,78,.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+      transition: var(--transition);
+    }
+
+    .feat-card:hover .feat-icon {
+      background: var(--forest);
+      box-shadow: 0 8px 24px rgba(10,61,46,.3);
+    }
+
+    .feat-icon i {
+      font-size: 1.7rem;
+      color: var(--forest-light);
+      transition: var(--transition);
+    }
+
+    .feat-card:hover .feat-icon i { color: var(--gold-light); }
+
+    .feat-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--dark-txt);
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    .feat-desc {
+      font-size: .84rem;
+      color: var(--mid-txt);
+      line-height: 1.65;
+    }
+
+    /* ─── Authors Carousel ──────────────────────────── */
+    #autores {
+      background: linear-gradient(160deg, var(--forest) 0%, var(--forest-mid) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #autores::before {
+      content: '';
+      position: absolute;
+      top: -200px; right: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(201,168,76,.08) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    #autores .section-label { color: var(--gold-light); }
+    #autores .section-label::before { background: var(--gold-light); }
+    #autores .section-title { color: var(--white); }
+    #autores .section-sub { color: rgba(255,255,255,.55); }
+
+    /* Custom carousel */
+    .authors-carousel-wrapper {
+      position: relative;
+      margin-top: 52px;
+      overflow: hidden;
+    }
+
+    .authors-track-outer {
+      overflow: hidden;
+    }
+
+    .authors-track {
+      display: flex;
+      gap: 24px;
+      transition: transform .6s cubic-bezier(.4,0,.2,1);
+    }
+
+    .author-card {
+      flex: 0 0 calc(33.333% - 16px);
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: var(--radius-lg);
+      padding: 36px 28px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      transition: var(--transition);
+    }
+
+    .author-card:hover {
+      background: rgba(255,255,255,.12);
+      transform: translateY(-6px);
+      box-shadow: 0 20px 48px rgba(0,0,0,.3);
+      border-color: rgba(201,168,76,.25);
+    }
+
+    .author-photo {
+      width: 110px; height: 110px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin: 0 auto 20px;
+      display: block;
+      border: 3px solid rgba(201,168,76,.4);
+      box-shadow: 0 8px 28px rgba(0,0,0,.3);
+      background: rgba(255,255,255,.1);
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .author-card:hover .author-photo {
+      border-color: var(--gold);
+      transform: scale(1.05);
+      box-shadow: 0 12px 36px rgba(0,0,0,.4);
+    }
+
+    .author-photo-inner {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(30,107,78,.6), rgba(10,61,46,.8));
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+
+    .author-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 6px;
+    }
+
+    .author-role {
+      font-size: .76rem;
+      color: var(--gold-light);
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .author-divider {
+      width: 32px; height: 1px;
+      background: rgba(201,168,76,.35);
+      margin: 12px auto;
+    }
+
+    .author-work {
+      font-size: .82rem;
+      color: rgba(255,255,255,.6);
+      line-height: 1.55;
+      font-style: italic;
+    }
+
+    .author-year {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: .72rem;
+      color: var(--gold-light);
+      background: rgba(201,168,76,.12);
+      padding: 3px 12px;
+      border-radius: 99px;
+      font-style: normal;
+      font-weight: 600;
+      letter-spacing: .5px;
+    }
+
+    /* Carousel indicators */
+    .carousel-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 36px;
+    }
+
+    .carousel-dot {
+      width: 8px; height: 8px;
+      border-radius: 99px;
+      background: rgba(255,255,255,.25);
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+      padding: 0;
+    }
+
+    .carousel-dot.active {
+      background: var(--gold);
+      width: 24px;
+    }
+
+    /* ─── About / CTA Banner ────────────────────────── */
+    #sobre {
+      background: var(--white);
+    }
+
+    .about-visual {
+      background: linear-gradient(135deg, var(--forest), var(--forest-light));
+      border-radius: var(--radius-lg);
+      padding: 56px 44px;
+      color: var(--white);
+      position: relative;
+      overflow: hidden;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .about-visual::before {
+      content: '';
+      position: absolute;
+      bottom: -60px; right: -60px;
+      width: 240px; height: 240px;
+      border-radius: 50%;
+      background: rgba(201,168,76,.12);
+      pointer-events: none;
+    }
+
+    .about-visual h3 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 16px;
+    }
+
+    .about-visual p {
+      color: rgba(255,255,255,.72);
+      font-size: .92rem;
+      line-height: 1.7;
+    }
+
+    .about-checkmark {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 20px;
+      font-size: .88rem;
+      color: rgba(255,255,255,.8);
+    }
+
+    .about-checkmark i {
+      color: var(--gold-light);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    /* ─── Footer ────────────────────────────────────── */
+    footer {
+      background: var(--forest);
+      color: rgba(255,255,255,.65);
+      padding: 72px 0 0;
+    }
+
+    .footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      text-decoration: none;
+    }
+
+    .footer-logo .logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--forest);
+      font-weight: 800;
+      font-family: 'Playfair Display', serif;
+    }
+
+    .footer-logo span {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .footer-tagline {
+      font-size: .85rem;
+      line-height: 1.6;
+      max-width: 280px;
+    }
+
+    .footer-heading {
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: 18px;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-links a {
+      color: rgba(255,255,255,.55);
+      text-decoration: none;
+      font-size: .87rem;
+      transition: var(--transition);
+    }
+
+    .footer-links a:hover { color: var(--gold-light); }
+
+    .footer-contact-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: .87rem;
+      color: rgba(255,255,255,.55);
+      margin-bottom: 10px;
+    }
+
+    .footer-contact-item i {
+      color: var(--forest-glow);
+      margin-top: 2px;
+      width: 14px;
+      flex-shrink: 0;
+    }
+
+    .footer-divider {
+      border-top: 1px solid rgba(255,255,255,.08);
+      margin-top: 52px;
+      padding: 22px 28px;
+      max-width: 1320px;
+      margin-left: auto;
+      margin-right: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-copy {
+      font-size: .8rem;
+      color: rgba(255,255,255,.35);
+    }
+
+    .footer-legal {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-legal a {
+      font-size: .8rem;
+      color: rgba(255,255,255,.35);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .footer-legal a:hover { color: var(--gold-light); }
+
+    /* ─── Utilities ─────────────────────────────────── */
+    .bg-cream { background: var(--cream); }
+
+    /* Entrance animations */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── Responsive ────────────────────────────────── */
+    @media (max-width: 1100px) {
+      .features-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 991px) {
+      .nav-links, .nav-actions { display: none; }
+      .nav-hamburger { display: flex; }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .author-card { flex: 0 0 calc(50% - 12px); }
+      .hero-title { font-size: 2.4rem; }
+    }
+
+    @media (max-width: 768px) {
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero-stats { gap: 20px; }
+      .hero-stat .num { font-size: 1.7rem; }
+      .section-pad { padding: 72px 0; }
+    }
+
+    @media (max-width: 576px) {
+      .features-grid { grid-template-columns: 1fr; }
+      .author-card { flex: 0 0 100%; }
+      .hero-cta { flex-direction: column; }
+      .btn-hero-primary, .btn-hero-outline { width: 100%; justify-content: center; }
+      .footer-divider { flex-direction: column; text-align: center; }
+      .footer-legal { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ──────────────── NAVBAR ──────────────────────── -->
+  <nav id="mainNav">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">
+        <div class="logo-icon">I</div>
+        <div class="logo-text">
+          <strong>IPPCL</strong>
+          <span>Sistema Académico</span>
+        </div>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#hero" class="active">Home</a></li>
+        <li><a href="#sobre">Sobre</a></li>
+        <li><a href="#funcionalidades">Funcionalidades</a></li>
+        <li><a href="#autores">Autores</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="#" class="btn-nav-outline">
+          <i class="fa-regular fa-circle-user me-1"></i> Entrar
+        </a>
+        <a href="#" class="btn-nav-primary">
+          <i class="fa-solid fa-plus me-1"></i> Criar Conta
+        </a>
+      </div>
+
+      <div class="nav-hamburger" id="hamburger" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#hero">Home</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#funcionalidades">Funcionalidades</a>
+      <a href="#autores">Autores</a>
+      <a href="#contacto">Contacto</a>
+      <div class="mobile-btns">
+        <a href="#" class="m-outline"><i class="fa-regular fa-circle-user me-1"></i> Entrar</a>
+        <a href="#" class="m-primary"><i class="fa-solid fa-plus me-1"></i> Criar Conta</a>
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- ──────────────── HERO ────────────────────────── -->
+  <section id="hero">
+    <div class="hero-mesh"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-bg"></div>
+    <div class="hero-shape hero-shape-1"></div>
+    <div class="hero-shape hero-shape-2"></div>
+    <div class="hero-shape hero-shape-3"></div>
+
+    <div class="hero-content">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-7">
+          <div class="hero-badge fade-up visible" style="transition-delay:.05s">
+            <i class="fa-solid fa-star"></i>
+            Plataforma Académica Digital — IPPCL
+          </div>
+
+          <h1 class="hero-title fade-up visible" style="transition-delay:.15s">
+            Bem-vindo ao Sistema de<br>
+            <span class="highlight">Gestão Académica</span><br>
+            IPPCL
+          </h1>
+
+          <p class="hero-subtitle fade-up visible" style="transition-delay:.25s">
+            Centraliza toda a vida académica num único portal — notas, matrículas,
+            horários e comunicação institucional, disponíveis em qualquer dispositivo.
+          </p>
+
+          <div class="hero-cta fade-up visible" style="transition-delay:.35s">
+            <a href="#" class="btn-hero-primary">
+              <i class="fa-solid fa-arrow-right-to-bracket"></i>
+              Entrar na Plataforma
+            </a>
+            <a href="#funcionalidades" class="btn-hero-outline">
+              <i class="fa-solid fa-grid-2"></i>
+              Ver Funcionalidades
+            </a>
+          </div>
+
+          <div class="hero-stats fade-up visible" style="transition-delay:.45s">
+            <div class="hero-stat">
+              <div class="num">2 400+</div>
+              <div class="lbl">Estudantes</div>
+            </div>
+            <div class="hero-divider"></div>
+            <div class="hero-stat">
+              <div class="num">180</div>
+              <div class="lbl">Docentes</div>
+            </div>
+            <div class="hero-divider"></div>
+            <div class="hero-stat">
+              <div class="num">34</div>
+              <div class="lbl">Cursos</div>
+            </div>
+            <div class="hero-divider"></div>
+            <div class="hero-stat">
+              <div class="num">99.9%</div>
+              <div class="lbl">Disponibilidade</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5 d-none d-lg-block">
+          <div class="hero-image-placeholder fade-up visible" style="transition-delay:.3s">
+            <i class="fa-regular fa-building-columns"></i>
+            <p>Imagem institucional IPPCL<br>— em breve</p>
+            <span class="img-label">Instituto Politécnico do Cabinda</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ──────────────── SOBRE ───────────────────────── -->
+  <section id="sobre" class="section-pad" style="background: var(--white);">
+    <div class="container-custom">
+      <div class="row g-5 align-items-center">
+        <div class="col-lg-6 fade-up">
+          <div class="about-visual">
+            <div class="section-label" style="color:var(--gold-light);">
+              <span style="background:var(--gold-light); width:28px; height:2px; display:inline-block;"></span>
+              Sobre a Plataforma
+            </div>
+            <h3>Uma solução pensada para a excelência académica</h3>
+            <p>
+              O Sistema de Gestão Académica do IPPCL foi desenvolvido para modernizar e digitalizar
+              todos os processos administrativos e pedagógicos do instituto, tornando a experiência
+              de estudantes, docentes e funcionários mais eficiente e integrada.
+            </p>
+            <div class="about-checkmark">
+              <i class="fa-solid fa-circle-check"></i>
+              Acesso seguro com autenticação de dois fatores
+            </div>
+            <div class="about-checkmark">
+              <i class="fa-solid fa-circle-check"></i>
+              Dados protegidos e conformidade com RGPD
+            </div>
+            <div class="about-checkmark">
+              <i class="fa-solid fa-circle-check"></i>
+              Disponível 24/7 em qualquer dispositivo
+            </div>
+            <div class="about-checkmark">
+              <i class="fa-solid fa-circle-check"></i>
+              Suporte técnico dedicado e atualizações contínuas
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6 fade-up">
+          <div class="section-label">Missão e Visão</div>
+          <h2 class="section-title">Digitalizar a academia,<br>capacitar o futuro</h2>
+          <p class="section-sub" style="margin-bottom:28px;">
+            O IPPCL aposta na transformação digital como pilar estratégico para elevar
+            a qualidade do ensino superior politécnico em Cabinda e em Angola.
+          </p>
+          <p style="font-size:.9rem; color:var(--mid-txt); line-height:1.75;">
+            Esta plataforma centraliza todas as operações académicas, desde o processo de
+            matrícula até à emissão de declarações e certificados, passando pela gestão
+            de pautas, horários, materiais didáticos e comunicação entre todos os
+            intervenientes do ecossistema académico.
+          </p>
+          <div class="row g-3 mt-2">
+            <div class="col-6">
+              <div style="background:var(--cream); border-radius:var(--radius); padding:20px 18px;">
+                <div style="font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:800; color:var(--forest);">2024</div>
+                <div style="font-size:.8rem; color:var(--mid-txt);">Ano de lançamento da plataforma</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div style="background:var(--cream); border-radius:var(--radius); padding:20px 18px;">
+                <div style="font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:800; color:var(--forest);">100%</div>
+                <div style="font-size:.8rem; color:var(--mid-txt);">Processos digitalizados</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ──────────────── FUNCIONALIDADES ─────────────── -->
+  <section id="funcionalidades" class="section-pad" style="background:var(--cream);">
+    <div class="container-custom">
+      <div class="row justify-content-between align-items-end mb-2">
+        <div class="col-lg-6 fade-up">
+          <div class="section-label">O que oferecemos</div>
+          <h2 class="section-title">Principais<br>Funcionalidades</h2>
+        </div>
+        <div class="col-lg-5 fade-up">
+          <p class="section-sub" style="margin-left:auto;">
+            Uma suite completa de ferramentas concebida para cobrir todas as
+            necessidades do ciclo académico, do primeiro dia ao último exame.
+          </p>
+        </div>
+      </div>
+
+      <div class="features-grid">
+
+        <!-- 1 -->
+        <div class="feat-card fade-up">
+          <div class="feat-icon">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div class="feat-title">Acesso Seguro</div>
+          <p class="feat-desc">Autenticação robusta com duplo fator, gestão de sessões e controlo de perfis por papel (estudante, docente, administrador).</p>
+        </div>
+
+        <!-- 2 -->
+        <div class="feat-card fade-up">
+          <div class="feat-icon">
+            <i class="fa-solid fa-pen-to-square"></i>
+          </div>
+          <div class="feat-title">Lançamento de Notas</div>
+          <p class="feat-desc">Docentes registam avaliações em tempo real. O sistema calcula médias, pondera frequências e gera pautas automáticas.</p>
+        </div>
+
+        <!-- 3 -->
+        <div class="feat-card fade-up">
+          <div class="feat-icon">
+            <i class="fa-solid fa-file-lines"></i>
+          </div>
+          <div class="feat-title">Consulta de Boletim</div>
+          <p class="feat-desc">Estudantes acedem ao seu histórico académico completo, notas por disciplina, médias semestrais e situação de aprovação.</p>
+        </div>
+
+        <!-- 4 -->
+        <div class="feat-card fade-up">
+          <div class="feat-icon">
+            <i class="fa-solid fa-people-group"></i>
+          </div>
+          <div class="feat-title">Gestão de Turmas</div>
+          <p class="feat-desc">Criação e organização de turmas, associação de docentes, gestão de capacidades e transferências entre grupos.</p>
+        </div>
+
+        <!-- 5 -->
+        <div class="feat-card fade-up">
+          <div class="feat-icon">
+            <i class="fa-solid fa-folder-open"></i>
+          </div>
+          <div class="feat-title">Materiais Didáticos</div>
+          <p class="feat-desc">Docentes partilham conteúdos em PDF, vídeo e apresentações. Estudantes acedem a todos os recursos organizados por disciplina.</p>
+        </div>
+
+        <!-- 6 -->
+        <div class="feat-card fade-up">
+          <div class="feat-icon">
+            <i class="fa-solid fa-chart-bar"></i>
+          </div>
+          <div class="feat-title">Relatórios Académicos</div>
+          <p class="feat-desc">Geração automática de relatórios estatísticos sobre aprovações, reprovações, taxa de assiduidade e desempenho por curso.</p>
+        </div>
+
+        <!-- 7 -->
+        <div class="feat-card fade-up">
+          <div class="feat-icon">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+          <div class="feat-title">Gestão de Cursos</div>
+          <p class="feat-desc">Configuração completa da estrutura curricular, planos de estudo, unidades curriculares e créditos por semestre.</p>
+        </div>
+
+        <!-- 8 -->
+        <div class="feat-card fade-up">
+          <div class="feat-icon">
+            <i class="fa-solid fa-clipboard-check"></i>
+          </div>
+          <div class="feat-title">Matrículas Online</div>
+          <p class="feat-desc">Processo de matrícula e renovação totalmente digital, com validação automática de documentos e confirmação por e-mail.</p>
+        </div>
+
+        <!-- 9 -->
+        <div class="feat-card fade-up">
+          <div class="feat-icon">
+            <i class="fa-solid fa-calendar-days"></i>
+          </div>
+          <div class="feat-title">Gestão de Horários</div>
+          <p class="feat-desc">Construção automática e manual de horários, deteção de conflitos de salas e docentes, exportação em PDF e iCal.</p>
+        </div>
+
+        <!-- 10 -->
+        <div class="feat-card fade-up">
+          <div class="feat-icon">
+            <i class="fa-solid fa-envelope-open-text"></i>
+          </div>
+          <div class="feat-title">Comunicação Interna</div>
+          <p class="feat-desc">Sistema de notificações, avisos institucionais e mensagens diretas entre estudantes e docentes, integrado com e-mail.</p>
+        </div>
+
+        <!-- 11 -->
+        <div class="feat-card fade-up">
+          <div class="feat-icon">
+            <i class="fa-solid fa-file-certificate"></i>
+          </div>
+          <div class="feat-title">Emissão de Declarações</div>
+          <p class="feat-desc">Pedido e emissão online de declarações de matrícula, certidões de aproveitamento e outros documentos oficiais.</p>
+        </div>
+
+        <!-- 12 -->
+        <div class="feat-card fade-up">
+          <div class="feat-icon">
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+          <div class="feat-title">Painel Administrativo</div>
+          <p class="feat-desc">Gestão centralizada de utilizadores, configuração do sistema, auditoria de acessos e monitorização em tempo real.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ──────────────── AUTORES ─────────────────────── -->
+  <section id="autores" class="section-pad">
+    <div class="container-custom">
+      <div class="row align-items-center mb-2">
+        <div class="col-lg-6 fade-up">
+          <div class="section-label">Referências Bibliográficas</div>
+          <h2 class="section-title" style="color:var(--white);">Autores<br>Referenciados</h2>
+        </div>
+        <div class="col-lg-5 ms-auto fade-up">
+          <p class="section-sub" style="color:rgba(255,255,255,.55);">
+            O desenvolvimento deste sistema apoiou-se no conhecimento de referências
+            consagradas no campo das tecnologias de informação e do desenvolvimento web.
+          </p>
+        </div>
+      </div>
+
+      <div class="authors-carousel-wrapper fade-up">
+        <div class="authors-track-outer">
+          <div class="authors-track" id="authorsTrack">
+
+            <!-- Author 1 -->
+            <div class="author-card">
+              <div class="author-photo">
+                <div class="author-photo-inner">JD</div>
+              </div>
+              <div class="author-name">Jon Duckett</div>
+              <div class="author-role">Desenvolvimento Web</div>
+              <div class="author-divider"></div>
+              <div class="author-work">
+                <em>HTML and CSS: Design and Build Websites</em>
+                <span class="author-year">2011</span>
+              </div>
+            </div>
+
+            <!-- Author 2 -->
+            <div class="author-card">
+              <div class="author-photo">
+                <div class="author-photo-inner">RD</div>
+              </div>
+              <div class="author-name">Roger S. Pressman</div>
+              <div class="author-role">Engenharia de Software</div>
+              <div class="author-divider"></div>
+              <div class="author-work">
+                <em>Software Engineering: A Practitioner's Approach</em>
+                <span class="author-year">2019</span>
+              </div>
+            </div>
+
+            <!-- Author 3 -->
+            <div class="author-card">
+              <div class="author-photo">
+                <div class="author-photo-inner">EG</div>
+              </div>
+              <div class="author-name">Erich Gamma et al.</div>
+              <div class="author-role">Padrões de Design</div>
+              <div class="author-divider"></div>
+              <div class="author-work">
+                <em>Design Patterns: Elements of Reusable Object-Oriented Software</em>
+                <span class="author-year">1994</span>
+              </div>
+            </div>
+
+            <!-- Author 4 -->
+            <div class="author-card">
+              <div class="author-photo">
+                <div class="author-photo-inner">CM</div>
+              </div>
+              <div class="author-name">Chris Minnick</div>
+              <div class="author-role">JavaScript Moderno</div>
+              <div class="author-divider"></div>
+              <div class="author-work">
+                <em>JavaScript All-in-One For Dummies</em>
+                <span class="author-year">2022</span>
+              </div>
+            </div>
+
+            <!-- Author 5 -->
+            <div class="author-card">
+              <div class="author-photo">
+                <div class="author-photo-inner">TC</div>
+              </div>
+              <div class="author-name">Thomas Connolly</div>
+              <div class="author-role">Bases de Dados</div>
+              <div class="author-divider"></div>
+              <div class="author-work">
+                <em>Database Systems: A Practical Approach to Design</em>
+                <span class="author-year">2015</span>
+              </div>
+            </div>
+
+            <!-- Author 6 -->
+            <div class="author-card">
+              <div class="author-photo">
+                <div class="author-photo-inner">BF</div>
+              </div>
+              <div class="author-name">Brett McLaughlin</div>
+              <div class="author-role">Gestão de Sistemas</div>
+              <div class="author-divider"></div>
+              <div class="author-work">
+                <em>Head First Object-Oriented Analysis and Design</em>
+                <span class="author-year">2006</span>
+              </div>
+            </div>
+
+            <!-- Author 7 -->
+            <div class="author-card">
+              <div class="author-photo">
+                <div class="author-photo-inner">AF</div>
+              </div>
+              <div class="author-name">Adam Freeman</div>
+              <div class="author-role">Bootstrap & Front-end</div>
+              <div class="author-divider"></div>
+              <div class="author-work">
+                <em>Bootstrap 5: Designing Responsive Web Applications</em>
+                <span class="author-year">2022</span>
+              </div>
+            </div>
+
+            <!-- Author 8 -->
+            <div class="author-card">
+              <div class="author-photo">
+                <div class="author-photo-inner">KS</div>
+              </div>
+              <div class="author-name">Kenneth Laudon</div>
+              <div class="author-role">Sistemas de Informação</div>
+              <div class="author-divider"></div>
+              <div class="author-work">
+                <em>Management Information Systems: Managing the Digital Firm</em>
+                <span class="author-year">2020</span>
+              </div>
+            </div>
+
+          </div><!-- /authors-track -->
+        </div>
+
+        <!-- Dots -->
+        <div class="carousel-dots" id="carouselDots"></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ──────────────── FOOTER ──────────────────────── -->
+  <footer id="contacto">
+    <div class="footer-inner">
+      <div class="row g-5">
+
+        <!-- Brand -->
+        <div class="col-lg-4 col-md-6">
+          <a href="#" class="footer-logo">
+            <div class="logo-icon">I</div>
+            <span>IPPCL</span>
+          </a>
+          <p class="footer-tagline">
+            Sistema de Gestão Académica do Instituto Politécnico do Cabinda.
+            Modernidade, rigor e inovação ao serviço da educação superior angolana.
+          </p>
+          <div class="d-flex gap-3 mt-4">
+            <a href="#" style="color:rgba(255,255,255,.4); font-size:1.1rem; transition:var(--transition);" onmouseover="this.style.color='var(--gold-light)'" onmouseout="this.style.color='rgba(255,255,255,.4)'">
+              <i class="fa-brands fa-facebook"></i>
+            </a>
+            <a href="#" style="color:rgba(255,255,255,.4); font-size:1.1rem; transition:var(--transition);" onmouseover="this.style.color='var(--gold-light)'" onmouseout="this.style.color='rgba(255,255,255,.4)'">
+              <i class="fa-brands fa-twitter"></i>
+            </a>
+            <a href="#" style="color:rgba(255,255,255,.4); font-size:1.1rem; transition:var(--transition);" onmouseover="this.style.color='var(--gold-light)'" onmouseout="this.style.color='rgba(255,255,255,.4)'">
+              <i class="fa-brands fa-linkedin-in"></i>
+            </a>
+            <a href="#" style="color:rgba(255,255,255,.4); font-size:1.1rem; transition:var(--transition);" onmouseover="this.style.color='var(--gold-light)'" onmouseout="this.style.color='rgba(255,255,255,.4)'">
+              <i class="fa-brands fa-youtube"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Links úteis -->
+        <div class="col-lg-2 col-md-3 col-6">
+          <div class="footer-heading">Navegação</div>
+          <ul class="footer-links">
+            <li><a href="#hero">Início</a></li>
+            <li><a href="#sobre">Sobre</a></li>
+            <li><a href="#funcionalidades">Funcionalidades</a></li>
+            <li><a href="#autores">Autores</a></li>
+            <li><a href="#">Portal do Estudante</a></li>
+            <li><a href="#">Área do Docente</a></li>
+          </ul>
+        </div>
+
+        <!-- Serviços -->
+        <div class="col-lg-2 col-md-3 col-6">
+          <div class="footer-heading">Serviços</div>
+          <ul class="footer-links">
+            <li><a href="#">Matrículas</a></li>
+            <li><a href="#">Horários</a></li>
+            <li><a href="#">Pautas</a></li>
+            <li><a href="#">Declarações</a></li>
+            <li><a href="#">Biblioteca</a></li>
+            <li><a href="#">Suporte Técnico</a></li>
+          </ul>
+        </div>
+
+        <!-- Contactos -->
+        <div class="col-lg-4 col-md-6">
+          <div class="footer-heading">Contacto</div>
+          <div class="footer-contact-item">
+            <i class="fa-solid fa-location-dot"></i>
+            <span>Rua Principal, n.º 1 — Cabinda, República de Angola</span>
+          </div>
+          <div class="footer-contact-item">
+            <i class="fa-solid fa-phone"></i>
+            <span>+244 272 000 000</span>
+          </div>
+          <div class="footer-contact-item">
+            <i class="fa-solid fa-envelope"></i>
+            <span>geral@ippcl.ac.ao</span>
+          </div>
+          <div class="footer-contact-item">
+            <i class="fa-solid fa-clock"></i>
+            <span>Segunda a Sexta: 08h00 – 17h00</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div style="border-top:1px solid rgba(255,255,255,.08); margin-top:52px;">
+      <div class="footer-divider">
+        <div class="footer-copy">
+          &copy; 2024 IPPCL — Instituto Politécnico do Cabinda. Todos os direitos reservados.
+        </div>
+        <div class="footer-legal">
+          <a href="#">Política de Privacidade</a>
+          <a href="#">Termos de Utilização</a>
+          <a href="#">Acessibilidade</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /* ── Navbar scroll effect ── */
+    window.addEventListener('scroll', () => {
+      const nav = document.getElementById('mainNav');
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    /* ── Mobile menu toggle ── */
+    function toggleMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+    }
+
+    /* ── Close mobile menu on link click ── */
+    document.querySelectorAll('.mobile-menu a').forEach(a => {
+      a.addEventListener('click', () => {
+        document.getElementById('mobileMenu').style.display = 'none';
+      });
+    });
+
+    /* ── Active nav link on scroll ── */
+    const sections = document.querySelectorAll('section[id], footer[id]');
+    const navLinks  = document.querySelectorAll('.nav-links a');
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(section => {
+        if (window.scrollY >= section.offsetTop - 120) current = section.id;
+      });
+      navLinks.forEach(a => {
+        a.classList.remove('active');
+        if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+      });
+    });
+
+    /* ── Authors Carousel ── */
+    (function () {
+      const track  = document.getElementById('authorsTrack');
+      const dotsEl = document.getElementById('carouselDots');
+      const cards  = track.querySelectorAll('.author-card');
+      const total  = cards.length;
+
+      let perView  = window.innerWidth < 576 ? 1 : window.innerWidth < 992 ? 2 : 3;
+      let current  = 0;
+      let autoplay;
+
+      function recalcPerView() {
+        perView = window.innerWidth < 576 ? 1 : window.innerWidth < 992 ? 2 : 3;
+      }
+
+      function maxIndex() { return total - perView; }
+
+      function buildDots() {
+        dotsEl.innerHTML = '';
+        const count = maxIndex() + 1;
+        for (let i = 0; i <= maxIndex(); i++) {
+          const btn = document.createElement('button');
+          btn.className = 'carousel-dot' + (i === current ? ' active' : '');
+          btn.addEventListener('click', () => goTo(i));
+          dotsEl.appendChild(btn);
+        }
+      }
+
+      function goTo(idx) {
+        current = Math.max(0, Math.min(idx, maxIndex()));
+        const cardWidth  = track.querySelector('.author-card').offsetWidth;
+        const gap        = 24;
+        const offset     = current * (cardWidth + gap);
+        track.style.transform = `translateX(-${offset}px)`;
+        document.querySelectorAll('.carousel-dot').forEach((d, i) => {
+          d.classList.toggle('active', i === current);
+        });
+      }
+
+      function next() { goTo(current >= maxIndex() ? 0 : current + 1); }
+
+      function startAutoplay() {
+        clearInterval(autoplay);
+        autoplay = setInterval(next, 4500);
+      }
+
+      function init() {
+        recalcPerView();
+        buildDots();
+        goTo(0);
+        startAutoplay();
+      }
+
+      window.addEventListener('resize', () => {
+        recalcPerView();
+        buildDots();
+        goTo(Math.min(current, maxIndex()));
+      });
+
+      /* Pause on hover */
+      track.parentElement.addEventListener('mouseenter', () => clearInterval(autoplay));
+      track.parentElement.addEventListener('mouseleave', startAutoplay);
+
+      init();
+    })();
+
+    /* ── Intersection Observer for fade-up ── */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.fade-up:not(.visible)').forEach(el => observer.observe(el));
+
+    /* ── Stagger feature cards ── */
+    document.querySelectorAll('.feat-card').forEach((card, i) => {
+      card.style.transitionDelay = (i * 0.055) + 's';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IPPCL — Painel do Aluno</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg-deep:#0a3d2e;--bg-mid:#145c3e;--bg-light:#1e6b4e;
+  --accent:#2e7d32;--accent-glow:#43a85a;
+  --gold:#c9a84c;--gold-lt:#e2c47a;
+  --sidebar-w:260px;--nav-h:62px;
+  --white:#fff;--off-white:#f4f7f5;--border:rgba(0,0,0,.07);
+  --txt-dark:#0d1f16;--txt-mid:#4a6358;--txt-light:#7a9387;
+  --danger:#d32f2f;--warning:#f57c00;--info:#0277bd;--success:#2e7d32;
+  --radius:12px;--radius-lg:18px;
+  --shadow-sm:0 2px 8px rgba(10,61,46,.10);
+  --shadow-md:0 6px 24px rgba(10,61,46,.14);
+  --shadow-lg:0 16px 48px rgba(10,61,46,.20);
+  --tr:all .3s cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--off-white);color:var(--txt-dark);overflow-x:hidden}
+h1,h2,h3,h4,h5{font-family:'Playfair Display',serif}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--off-white)}
+::-webkit-scrollbar-thumb{background:#b0c4b8;border-radius:99px}
+
+.top-nav{height:var(--nav-h);background:var(--bg-deep);display:flex;align-items:center;padding:0 24px;position:fixed;top:0;left:0;right:0;z-index:1000;box-shadow:0 2px 16px rgba(0,0,0,.25);gap:16px}
+.top-nav .brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0}
+.top-nav .brand .ico{width:36px;height:36px;background:linear-gradient(135deg,var(--gold),var(--gold-lt));border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1rem;font-weight:800;color:var(--bg-deep)}
+.top-nav .brand span{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;color:var(--white)}
+.nav-links-top{display:flex;gap:4px;margin-left:28px}
+.nav-links-top a{color:rgba(255,255,255,.65);font-size:.84rem;text-decoration:none;padding:7px 14px;border-radius:8px;transition:var(--tr);font-weight:500}
+.nav-links-top a:hover,.nav-links-top a.active{background:rgba(255,255,255,.10);color:var(--white)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.nav-notif{position:relative;width:36px;height:36px;background:rgba(255,255,255,.08);border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,.7);font-size:.95rem;transition:var(--tr);border:none}
+.nav-notif:hover{background:rgba(255,255,255,.15);color:var(--white)}
+.badge-dot{position:absolute;top:7px;right:7px;width:7px;height:7px;background:var(--gold);border-radius:50%;border:1.5px solid var(--bg-deep)}
+.user-pill{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);padding:6px 14px 6px 8px;border-radius:99px}
+.user-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-lt));display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:var(--bg-deep);flex-shrink:0}
+.user-info strong{display:block;font-size:.82rem;font-weight:600;color:var(--white);line-height:1.2}
+.user-info span{font-size:.7rem;color:rgba(255,255,255,.5)}
+.btn-logout{padding:7px 14px;background:rgba(211,47,47,.18);color:#ff8a80;border:1px solid rgba(211,47,47,.3);border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;transition:var(--tr);font-family:'DM Sans',sans-serif}
+.btn-logout:hover{background:rgba(211,47,47,.3)}
+.hamburger-btn{display:none;background:transparent;border:none;color:var(--white);font-size:1.2rem;cursor:pointer;padding:6px}
+
+.app-body{display:flex;padding-top:var(--nav-h);min-height:100vh}
+.sidebar{width:var(--sidebar-w);background:linear-gradient(175deg,var(--bg-deep) 0%,var(--bg-mid) 100%);position:fixed;top:var(--nav-h);left:0;bottom:0;overflow-y:auto;padding:24px 16px;z-index:900;transition:transform .3s ease;border-right:1px solid rgba(255,255,255,.06)}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15)}
+.sidebar-profile{background:rgba(255,255,255,.06);border-radius:var(--radius);padding:14px;margin-bottom:16px;border:1px solid rgba(255,255,255,.08)}
+.sidebar-profile-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-lt));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;color:var(--bg-deep);margin-bottom:10px}
+.sidebar-profile strong{display:block;font-size:.88rem;color:var(--white);font-weight:600}
+.sidebar-profile span{font-size:.73rem;color:rgba(255,255,255,.45)}
+.role-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(201,168,76,.18);color:var(--gold-lt);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:3px 10px;border-radius:99px;margin-top:6px}
+.sidebar-section-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,.3);padding:0 10px;margin:20px 0 8px}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius);color:rgba(255,255,255,.65);font-size:.86rem;font-weight:500;cursor:pointer;transition:var(--tr);text-decoration:none;margin-bottom:3px;position:relative;border:none;background:transparent;width:100%;text-align:left}
+.sidebar-item i{width:18px;text-align:center;font-size:.88rem;flex-shrink:0}
+.sidebar-item:hover{background:rgba(255,255,255,.08);color:var(--white)}
+.sidebar-item.active{background:rgba(255,255,255,.13);color:var(--white)}
+.sidebar-item.active::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:3px;background:var(--gold);border-radius:0 2px 2px 0}
+
+.main-content{margin-left:var(--sidebar-w);flex:1;padding:32px;min-height:calc(100vh - var(--nav-h))}
+.panel-section{display:none;animation:panelFadeIn .3s ease}
+.panel-section.active{display:block}
+@keyframes panelFadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.page-header{margin-bottom:28px}
+.page-title{font-size:1.7rem;font-weight:800;color:var(--bg-deep);margin-bottom:4px}
+.page-breadcrumb{font-size:.82rem;color:var(--txt-light);display:flex;align-items:center;gap:6px}
+.page-breadcrumb i{font-size:.7rem}
+
+.stat-card{background:var(--white);border-radius:var(--radius-lg);padding:24px;box-shadow:var(--shadow-sm);border:1px solid var(--border);transition:var(--tr);position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat-card.green::before{background:linear-gradient(90deg,var(--bg-mid),var(--accent-glow))}
+.stat-card.gold::before{background:linear-gradient(90deg,var(--gold),var(--gold-lt))}
+.stat-card.blue::before{background:linear-gradient(90deg,#0277bd,#29b6f6)}
+.stat-card.orange::before{background:linear-gradient(90deg,#f57c00,#ffb74d)}
+.stat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.sc-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:16px}
+.sc-icon.green{background:rgba(46,125,50,.10);color:var(--success)}
+.sc-icon.gold{background:rgba(201,168,76,.12);color:var(--gold)}
+.sc-icon.blue{background:rgba(2,119,189,.10);color:var(--info)}
+.sc-icon.orange{background:rgba(245,124,0,.10);color:var(--warning)}
+.sc-value{font-family:'Playfair Display',serif;font-size:2rem;font-weight:800;color:var(--txt-dark);line-height:1;margin-bottom:4px}
+.sc-label{font-size:.82rem;color:var(--txt-light);font-weight:500}
+.sc-trend{font-size:.75rem;font-weight:600;margin-top:10px;display:flex;align-items:center;gap:4px}
+.sc-trend.up{color:var(--success)}
+
+.data-card{background:var(--white);border-radius:var(--radius-lg);border:1px solid var(--border);box-shadow:var(--shadow-sm);overflow:hidden}
+.data-card-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.data-card-title{font-size:1rem;font-weight:700;color:var(--txt-dark);display:flex;align-items:center;gap:8px}
+.data-card-title i{color:var(--bg-light);font-size:.9rem}
+.data-card-body{padding:24px}
+
+.tbl{width:100%;border-collapse:collapse;font-size:.86rem}
+.tbl thead th{background:var(--off-white);padding:10px 14px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--txt-mid);border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+.tbl tbody tr{border-bottom:1px solid var(--border);transition:background .2s}
+.tbl tbody tr:hover{background:#f6fbf8}
+.tbl tbody tr:last-child{border-bottom:none}
+.tbl tbody td{padding:12px 14px;color:var(--txt-dark);vertical-align:middle}
+
+.badge-status{padding:4px 10px;border-radius:99px;font-size:.72rem;font-weight:700}
+.badge-status.aprovado{background:rgba(46,125,50,.12);color:var(--success)}
+.badge-status.reprovado{background:rgba(211,47,47,.10);color:var(--danger)}
+
+.grade-badge{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:10px;font-weight:800;font-size:1rem}
+.grade-badge.high{background:rgba(46,125,50,.12);color:var(--success)}
+.grade-badge.mid{background:rgba(245,124,0,.10);color:var(--warning)}
+.grade-badge.low{background:rgba(211,47,47,.10);color:var(--danger)}
+
+.btn-secondary-custom{padding:10px 22px;background:var(--off-white);color:var(--txt-mid);border:1.5px solid #d0dbd6;border-radius:var(--radius);font-size:.86rem;font-weight:600;cursor:pointer;transition:var(--tr);display:inline-flex;align-items:center;gap:8px;font-family:'DM Sans',sans-serif}
+.btn-secondary-custom:hover{border-color:var(--bg-light);color:var(--bg-deep)}
+
+.search-bar{display:flex;align-items:center;gap:10px;background:var(--off-white);border:1.5px solid #d0dbd6;border-radius:var(--radius);padding:9px 14px;flex:1;max-width:300px;transition:var(--tr)}
+.search-bar i{color:var(--txt-light);font-size:.85rem}
+.search-bar input{border:none;background:transparent;outline:none;width:100%;font-size:.86rem;color:var(--txt-dark);font-family:'DM Sans',sans-serif}
+.search-bar:focus-within{border-color:var(--bg-light);box-shadow:0 0 0 3px rgba(30,107,78,.10)}
+
+/* BOLETIM */
+.boletim-disc{background:var(--off-white);border-radius:var(--radius);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;transition:var(--tr);border:1px solid transparent;flex-wrap:wrap;gap:10px}
+.boletim-disc:hover{border-color:rgba(30,107,78,.15);background:var(--white)}
+.disc-name{font-weight:600;font-size:.9rem;color:var(--txt-dark)}
+.disc-prof{font-size:.77rem;color:var(--txt-light)}
+
+/* MATERIAL */
+.material-item{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)}
+.material-item:last-child{border-bottom:none}
+.mat-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.mat-icon.pdf{background:rgba(211,47,47,.1);color:var(--danger)}
+.mat-icon.ppt{background:rgba(245,124,0,.1);color:var(--warning)}
+.mat-icon.vid{background:rgba(2,119,189,.1);color:var(--info)}
+.mat-icon.link{background:rgba(46,125,50,.1);color:var(--success)}
+.mat-info .mat-title{font-size:.88rem;font-weight:600;color:var(--txt-dark)}
+.mat-info .mat-meta{font-size:.75rem;color:var(--txt-light)}
+.mat-download{margin-left:auto;width:34px;height:34px;border-radius:8px;background:rgba(30,107,78,.08);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--bg-light);transition:var(--tr)}
+.mat-download:hover{background:var(--bg-light);color:var(--white)}
+
+.chart-container{position:relative;height:260px}
+.chart-container-sm{position:relative;height:200px}
+
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px}
+.toast-item{background:var(--white);border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:12px;min-width:280px;animation:toastIn .3s ease;border-left:4px solid var(--success)}
+.toast-item.error{border-left-color:var(--danger)}
+.toast-item.info{border-left-color:var(--info)}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.toast-icon{font-size:1.1rem;color:var(--success)}
+.toast-item.info .toast-icon{color:var(--info)}
+.toast-text{font-size:.85rem;font-weight:600;color:var(--txt-dark)}
+
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:850}
+.sidebar-overlay.open{display:block}
+
+@media(max-width:991px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main-content{margin-left:0}
+  .hamburger-btn{display:block}
+  .nav-links-top{display:none}
+}
+@media(max-width:576px){.main-content{padding:20px 16px}}
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <button class="hamburger-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+  <a href="index.html" class="brand"><div class="ico">I</div><span>IPPCL</span></a>
+  <div class="nav-links-top">
+    <a href="index.html"><i class="fa-solid fa-house me-1"></i>Home</a>
+    <a href="#" class="active"><i class="fa-solid fa-gauge me-1"></i>Dashboard</a>
+    <a href="#" onclick="return false"><i class="fa-solid fa-envelope me-1"></i>Contacto</a>
+  </div>
+  <div class="nav-right">
+    <button class="nav-notif" onclick="showToast('Novas notas disponíveis!','info')">
+      <i class="fa-regular fa-bell"></i><div class="badge-dot"></div>
+    </button>
+    <div class="user-pill">
+      <div class="user-avatar">JM</div>
+      <div class="user-info"><strong>João Mateus Lopes</strong><span>Aluno</span></div>
+    </div>
+    <button class="btn-logout" onclick="window.location.href='index.html'">
+      <i class="fa-solid fa-right-from-bracket me-1"></i>Sair
+    </button>
+  </div>
+</nav>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<div class="app-body">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-profile">
+      <div class="sidebar-profile-avatar">JM</div>
+      <strong>João Mateus Lopes</strong>
+      <span>joao.lopes@ippcl.ac.ao</span>
+      <div><div class="role-pill"><i class="fa-solid fa-user-graduate"></i> Aluno</div></div>
+    </div>
+
+    <div class="sidebar-section-label">Principal</div>
+    <button class="sidebar-item active" onclick="showSection('overview',this)">
+      <i class="fa-solid fa-gauge"></i> Visão Geral
+    </button>
+
+    <div class="sidebar-section-label">Académico</div>
+    <button class="sidebar-item" onclick="showSection('boletim',this)">
+      <i class="fa-solid fa-scroll"></i> Boletim de Notas
+    </button>
+    <button class="sidebar-item" onclick="showSection('horario',this)">
+      <i class="fa-solid fa-calendar-week"></i> Horário
+    </button>
+    <button class="sidebar-item" onclick="showSection('materiais',this)">
+      <i class="fa-solid fa-folder-open"></i> Materiais Didáticos
+    </button>
+    <button class="sidebar-item" onclick="showSection('matricula',this)">
+      <i class="fa-solid fa-clipboard-check"></i> Minha Matrícula
+    </button>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- VISÃO GERAL -->
+    <div id="sec-overview" class="panel-section active">
+      <div class="page-header">
+        <h1 class="page-title">Painel do Aluno</h1>
+        <div class="page-breadcrumb"><i class="fa-solid fa-house"></i> Home <i class="fa-solid fa-chevron-right"></i> Dashboard</div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="stat-card green"><div class="sc-icon green"><i class="fa-solid fa-star"></i></div><div class="sc-value">14.8</div><div class="sc-label">Média Geral</div><div class="sc-trend up"><i class="fa-solid fa-arrow-up"></i> +0.4 vs semestre anterior</div></div></div>
+        <div class="col-md-3"><div class="stat-card blue"><div class="sc-icon blue"><i class="fa-solid fa-book-open"></i></div><div class="sc-value">8</div><div class="sc-label">Disciplinas</div></div></div>
+        <div class="col-md-3"><div class="stat-card gold"><div class="sc-icon gold"><i class="fa-solid fa-circle-check"></i></div><div class="sc-value">6</div><div class="sc-label">Aprovações</div></div></div>
+        <div class="col-md-3"><div class="stat-card orange"><div class="sc-icon orange"><i class="fa-solid fa-user-clock"></i></div><div class="sc-value">4</div><div class="sc-label">Faltas Totais</div></div></div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <div class="data-card">
+            <div class="data-card-header"><div class="data-card-title"><i class="fa-solid fa-calendar-week"></i> Horário da Semana — INF-A 2024</div></div>
+            <div style="overflow-x:auto;padding:16px;">
+              <table class="tbl">
+                <thead><tr><th>Hora</th><th>Segunda</th><th>Terça</th><th>Quarta</th><th>Quinta</th><th>Sexta</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td style="font-size:.78rem;color:var(--txt-light);white-space:nowrap;font-weight:600;">08:00–10:00</td>
+                    <td><div style="background:rgba(30,107,78,.1);border-radius:8px;padding:8px 10px;font-size:.78rem;font-weight:600;color:var(--bg-deep);">Prog. Web<br><small style="font-weight:400;color:var(--txt-light);">Sala 12</small></div></td>
+                    <td style="text-align:center;color:var(--txt-light);font-size:.8rem;">—</td>
+                    <td><div style="background:rgba(30,107,78,.1);border-radius:8px;padding:8px 10px;font-size:.78rem;font-weight:600;color:var(--bg-deep);">Bases Dados<br><small style="font-weight:400;color:var(--txt-light);">Lab. 2</small></div></td>
+                    <td style="text-align:center;color:var(--txt-light);font-size:.8rem;">—</td>
+                    <td><div style="background:rgba(30,107,78,.1);border-radius:8px;padding:8px 10px;font-size:.78rem;font-weight:600;color:var(--bg-deep);">Algoritmos<br><small style="font-weight:400;color:var(--txt-light);">Sala 12</small></div></td>
+                  </tr>
+                  <tr>
+                    <td style="font-size:.78rem;color:var(--txt-light);font-weight:600;">10:30–12:30</td>
+                    <td style="text-align:center;color:var(--txt-light);font-size:.8rem;">—</td>
+                    <td><div style="background:rgba(201,168,76,.1);border-radius:8px;padding:8px 10px;font-size:.78rem;font-weight:600;color:var(--bg-deep);">Matemática<br><small style="font-weight:400;color:var(--txt-light);">Sala 08</small></div></td>
+                    <td style="text-align:center;color:var(--txt-light);font-size:.8rem;">—</td>
+                    <td><div style="background:rgba(30,107,78,.1);border-radius:8px;padding:8px 10px;font-size:.78rem;font-weight:600;color:var(--bg-deep);">Prog. Web<br><small style="font-weight:400;color:var(--txt-light);">Lab. 1</small></div></td>
+                    <td style="text-align:center;color:var(--txt-light);font-size:.8rem;">—</td>
+                  </tr>
+                  <tr>
+                    <td style="font-size:.78rem;color:var(--txt-light);font-weight:600;">14:00–16:00</td>
+                    <td><div style="background:rgba(2,119,189,.08);border-radius:8px;padding:8px 10px;font-size:.78rem;font-weight:600;color:var(--bg-deep);">Inglês Técnico<br><small style="font-weight:400;color:var(--txt-light);">Sala 05</small></div></td>
+                    <td><div style="background:rgba(30,107,78,.1);border-radius:8px;padding:8px 10px;font-size:.78rem;font-weight:600;color:var(--bg-deep);">Bases Dados<br><small style="font-weight:400;color:var(--txt-light);">Lab. 2</small></div></td>
+                    <td><div style="background:rgba(201,168,76,.1);border-radius:8px;padding:8px 10px;font-size:.78rem;font-weight:600;color:var(--bg-deep);">Estatística<br><small style="font-weight:400;color:var(--txt-light);">Sala 10</small></div></td>
+                    <td style="text-align:center;color:var(--txt-light);font-size:.8rem;">—</td>
+                    <td style="text-align:center;color:var(--txt-light);font-size:.8rem;">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="data-card">
+            <div class="data-card-header"><div class="data-card-title"><i class="fa-solid fa-chart-line"></i> Desempenho por Disciplina</div></div>
+            <div class="data-card-body"><div class="chart-container"><canvas id="chartRadar"></canvas></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOLETIM -->
+    <div id="sec-boletim" class="panel-section">
+      <div class="page-header">
+        <h1 class="page-title">Boletim de Notas</h1>
+        <div class="page-breadcrumb"><i class="fa-solid fa-house"></i> Home <i class="fa-solid fa-chevron-right"></i> Boletim</div>
+      </div>
+      <div class="row g-3">
+        <div class="col-lg-8">
+          <div class="data-card">
+            <div class="data-card-header" style="flex-wrap:wrap;gap:10px;">
+              <div class="data-card-title"><i class="fa-solid fa-scroll"></i> 1º Semestre 2024 — INF-A</div>
+              <button class="btn-secondary-custom" style="font-size:.78rem;padding:7px 14px;" onclick="showToast('A exportar boletim PDF...','info')"><i class="fa-solid fa-file-pdf me-1"></i>Exportar PDF</button>
+            </div>
+            <div class="data-card-body">
+              <div class="boletim-disc"><div><div class="disc-name">Programação Web</div><div class="disc-prof">Prof. Ana Fernandes</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span style="font-size:.78rem;color:var(--txt-light);">T1: 16 · T2: 17 · Ex: 15</span><div class="grade-badge high">16.0</div><span class="badge-status aprovado">Aprovado</span></div></div>
+              <div class="boletim-disc"><div><div class="disc-name">Bases de Dados</div><div class="disc-prof">Prof. Pedro Andrade</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span style="font-size:.78rem;color:var(--txt-light);">T1: 14 · T2: 15 · Ex: 13</span><div class="grade-badge high">14.0</div><span class="badge-status aprovado">Aprovado</span></div></div>
+              <div class="boletim-disc"><div><div class="disc-name">Algoritmos e Programação</div><div class="disc-prof">Prof. José Nkutu</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span style="font-size:.78rem;color:var(--txt-light);">T1: 18 · T2: 17 · Ex: 19</span><div class="grade-badge high">18.0</div><span class="badge-status aprovado">Aprovado</span></div></div>
+              <div class="boletim-disc"><div><div class="disc-name">Matemática Discreta</div><div class="disc-prof">Prof. Beatriz Tomás</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span style="font-size:.78rem;color:var(--txt-light);">T1: 12 · T2: 11 · Ex: 10</span><div class="grade-badge mid">11.0</div><span class="badge-status aprovado">Aprovado</span></div></div>
+              <div class="boletim-disc"><div><div class="disc-name">Inglês Técnico</div><div class="disc-prof">Prof. Clara Ribeiro</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span style="font-size:.78rem;color:var(--txt-light);">T1: 15 · T2: 16 · Ex: 14</span><div class="grade-badge high">15.0</div><span class="badge-status aprovado">Aprovado</span></div></div>
+              <div class="boletim-disc"><div><div class="disc-name">Estatística</div><div class="disc-prof">Prof. Manuel Torres</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span style="font-size:.78rem;color:var(--txt-light);">T1: 9 · T2: 8 · Ex: 9</span><div class="grade-badge low">8.7</div><span class="badge-status reprovado">Reprovado</span></div></div>
+              <div style="margin-top:20px;padding:16px;background:var(--off-white);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                <span style="font-weight:700;color:var(--txt-dark);">Média Geral do Semestre</span>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <div class="grade-badge high" style="width:52px;height:52px;font-size:1.1rem;">13.8</div>
+                  <span class="badge-status aprovado" style="font-size:.82rem;">5 de 6 Aprovações</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="data-card mb-3">
+            <div class="data-card-header"><div class="data-card-title"><i class="fa-solid fa-id-card"></i> Dados Académicos</div></div>
+            <div class="data-card-body" style="font-size:.86rem;">
+              <div style="margin-bottom:10px;"><span style="color:var(--txt-light);">Nome:</span><br><strong>João Mateus Lopes</strong></div>
+              <div style="margin-bottom:10px;"><span style="color:var(--txt-light);">Nº de BI:</span><br><strong>005432178LA025</strong></div>
+              <div style="margin-bottom:10px;"><span style="color:var(--txt-light);">Curso:</span><br><strong>Informática e Sistemas</strong></div>
+              <div style="margin-bottom:10px;"><span style="color:var(--txt-light);">Turma:</span><br><strong>INF-A 2024</strong></div>
+              <div><span style="color:var(--txt-light);">Ano / Semestre:</span><br><strong>1º Ano — 1º Semestre</strong></div>
+            </div>
+          </div>
+          <div class="data-card">
+            <div class="data-card-header"><div class="data-card-title"><i class="fa-solid fa-chart-pie"></i> Situação Semestral</div></div>
+            <div class="data-card-body"><div class="chart-container-sm"><canvas id="chartPie"></canvas></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HORÁRIO -->
+    <div id="sec-horario" class="panel-section">
+      <div class="page-header">
+        <h1 class="page-title">Horário Lectivo</h1>
+        <div class="page-breadcrumb"><i class="fa-solid fa-house"></i> Home <i class="fa-solid fa-chevron-right"></i> Horário</div>
+      </div>
+      <div class="data-card">
+        <div class="data-card-header"><div class="data-card-title"><i class="fa-solid fa-calendar-week"></i> Turma INF-A 2024 — Semana Tipo</div></div>
+        <div style="overflow-x:auto;padding:20px;">
+          <table class="tbl">
+            <thead><tr><th>Hora</th><th>Segunda</th><th>Terça</th><th>Quarta</th><th>Quinta</th><th>Sexta</th></tr></thead>
+            <tbody>
+              <tr>
+                <td style="font-size:.78rem;color:var(--txt-light);white-space:nowrap;font-weight:600;">08:00–10:00</td>
+                <td><div style="background:rgba(30,107,78,.1);border-radius:8px;padding:10px;font-size:.8rem;font-weight:600;color:var(--bg-deep);">Prog. Web<br><small style="font-weight:400;color:var(--txt-light);">Ana Fernandes · Sala 12</small></div></td>
+                <td style="text-align:center;color:var(--txt-light);">—</td>
+                <td><div style="background:rgba(30,107,78,.1);border-radius:8px;padding:10px;font-size:.8rem;font-weight:600;color:var(--bg-deep);">Bases de Dados<br><small style="font-weight:400;color:var(--txt-light);">Pedro Andrade · Lab. 2</small></div></td>
+                <td style="text-align:center;color:var(--txt-light);">—</td>
+                <td><div style="background:rgba(30,107,78,.1);border-radius:8px;padding:10px;font-size:.8rem;font-weight:600;color:var(--bg-deep);">Algoritmos<br><small style="font-weight:400;color:var(--txt-light);">José Nkutu · Sala 12</small></div></td>
+              </tr>
+              <tr>
+                <td style="font-size:.78rem;color:var(--txt-light);font-weight:600;">10:30–12:30</td>
+                <td style="text-align:center;color:var(--txt-light);">—</td>
+                <td><div style="background:rgba(201,168,76,.1);border-radius:8px;padding:10px;font-size:.8rem;font-weight:600;color:var(--bg-deep);">Matemática Discreta<br><small style="font-weight:400;color:var(--txt-light);">Beatriz Tomás · Sala 08</small></div></td>
+                <td style="text-align:center;color:var(--txt-light);">—</td>
+                <td><div style="background:rgba(30,107,78,.1);border-radius:8px;padding:10px;font-size:.8rem;font-weight:600;color:var(--bg-deep);">Prog. Web (Lab)<br><small style="font-weight:400;color:var(--txt-light);">Ana Fernandes · Lab. 1</small></div></td>
+                <td style="text-align:center;color:var(--txt-light);">—</td>
+              </tr>
+              <tr>
+                <td style="font-size:.78rem;color:var(--txt-light);font-weight:600;">14:00–16:00</td>
+                <td><div style="background:rgba(2,119,189,.08);border-radius:8px;padding:10px;font-size:.8rem;font-weight:600;color:var(--bg-deep);">Inglês Técnico<br><small style="font-weight:400;color:var(--txt-light);">Clara Ribeiro · Sala 05</small></div></td>
+                <td><div style="background:rgba(30,107,78,.1);border-radius:8px;padding:10px;font-size:.8rem;font-weight:600;color:var(--bg-deep);">Bases de Dados (Lab)<br><small style="font-weight:400;color:var(--txt-light);">Pedro Andrade · Lab. 2</small></div></td>
+                <td><div style="background:rgba(201,168,76,.1);border-radius:8px;padding:10px;font-size:.8rem;font-weight:600;color:var(--bg-deep);">Estatística<br><small style="font-weight:400;color:var(--txt-light);">Manuel Torres · Sala 10</small></div></td>
+                <td style="text-align:center;color:var(--txt-light);">—</td>
+                <td style="text-align:center;color:var(--txt-light);">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MATERIAIS -->
+    <div id="sec-materiais" class="panel-section">
+      <div class="page-header">
+        <h1 class="page-title">Materiais Didáticos</h1>
+        <div class="page-breadcrumb"><i class="fa-solid fa-house"></i> Home <i class="fa-solid fa-chevron-right"></i> Materiais</div>
+      </div>
+      <div class="data-card">
+        <div class="data-card-header" style="flex-wrap:wrap;gap:12px;">
+          <div class="data-card-title"><i class="fa-solid fa-folder-open"></i> Materiais da Turma — INF-A 2024</div>
+          <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Pesquisar material..."/></div>
+        </div>
+        <div class="data-card-body">
+          <div class="material-item"><div class="mat-icon pdf"><i class="fa-solid fa-file-pdf"></i></div><div class="mat-info"><div class="mat-title">Aula 1 — Introdução ao HTML</div><div class="mat-meta">Ana Fernandes · Prog. Web · PDF · 18/06/2024</div></div><button class="mat-download" onclick="showToast('A descarregar...','info')"><i class="fa-solid fa-download"></i></button></div>
+          <div class="material-item"><div class="mat-icon ppt"><i class="fa-solid fa-file-powerpoint"></i></div><div class="mat-info"><div class="mat-title">Aula 3 — CSS Avançado</div><div class="mat-meta">Ana Fernandes · Prog. Web · PPT · 20/06/2024</div></div><button class="mat-download" onclick="showToast('A descarregar...','info')"><i class="fa-solid fa-download"></i></button></div>
+          <div class="material-item"><div class="mat-icon vid"><i class="fa-solid fa-film"></i></div><div class="mat-info"><div class="mat-title">Tutorial — JavaScript DOM</div><div class="mat-meta">Pedro Andrade · Bases Dados · Vídeo · 22/06/2024</div></div><button class="mat-download" onclick="showToast('A abrir ligação...','info')"><i class="fa-solid fa-arrow-up-right-from-square"></i></button></div>
+          <div class="material-item"><div class="mat-icon pdf"><i class="fa-solid fa-file-pdf"></i></div><div class="mat-info"><div class="mat-title">Exercícios — Normalização DB</div><div class="mat-meta">Pedro Andrade · Bases Dados · PDF · 24/06/2024</div></div><button class="mat-download" onclick="showToast('A descarregar...','info')"><i class="fa-solid fa-download"></i></button></div>
+          <div class="material-item"><div class="mat-icon link"><i class="fa-solid fa-link"></i></div><div class="mat-info"><div class="mat-title">Referência — W3Schools</div><div class="mat-meta">Ana Fernandes · Prog. Web · Link · 25/06/2024</div></div><button class="mat-download" onclick="showToast('A abrir ligação...','info')"><i class="fa-solid fa-arrow-up-right-from-square"></i></button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MATRÍCULA -->
+    <div id="sec-matricula" class="panel-section">
+      <div class="page-header">
+        <h1 class="page-title">Minha Matrícula</h1>
+        <div class="page-breadcrumb"><i class="fa-solid fa-house"></i> Home <i class="fa-solid fa-chevron-right"></i> Matrícula</div>
+      </div>
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <div class="data-card">
+            <div class="data-card-header"><div class="data-card-title"><i class="fa-solid fa-clipboard-check"></i> Dados de Matrícula</div></div>
+            <div class="data-card-body" style="font-size:.88rem;">
+              <table style="width:100%;border-collapse:collapse;">
+                <tr style="border-bottom:1px solid var(--border);"><td style="padding:10px 0;color:var(--txt-light);width:45%;">Estado da Matrícula</td><td><span class="badge-status aprovado">Confirmada</span></td></tr>
+                <tr style="border-bottom:1px solid var(--border);"><td style="padding:10px 0;color:var(--txt-light);">Nº de Matrícula</td><td><strong>MAT-2024-001842</strong></td></tr>
+                <tr style="border-bottom:1px solid var(--border);"><td style="padding:10px 0;color:var(--txt-light);">Ano Lectivo</td><td><strong>2024/2025</strong></td></tr>
+                <tr style="border-bottom:1px solid var(--border);"><td style="padding:10px 0;color:var(--txt-light);">Curso</td><td><strong>Informática e Sistemas</strong></td></tr>
+                <tr style="border-bottom:1px solid var(--border);"><td style="padding:10px 0;color:var(--txt-light);">Turma</td><td><strong>INF-A 2024</strong></td></tr>
+                <tr style="border-bottom:1px solid var(--border);"><td style="padding:10px 0;color:var(--txt-light);">Regime</td><td><strong>Laboral (Diurno)</strong></td></tr>
+                <tr><td style="padding:10px 0;color:var(--txt-light);">Data de Matrícula</td><td><strong>02/09/2024</strong></td></tr>
+              </table>
+              <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn-secondary-custom" style="font-size:.82rem;" onclick="showToast('A gerar declaração de matrícula...','info')"><i class="fa-solid fa-file-lines me-1"></i>Declaração de Matrícula</button>
+                <button class="btn-secondary-custom" style="font-size:.82rem;" onclick="showToast('A gerar comprovativo...','info')"><i class="fa-solid fa-file-pdf me-1"></i>Comprovativo PDF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="data-card">
+            <div class="data-card-header"><div class="data-card-title"><i class="fa-solid fa-book"></i> Disciplinas Matriculadas</div></div>
+            <div style="overflow-x:auto">
+              <table class="tbl">
+                <thead><tr><th>Código</th><th>Disciplina</th><th>Créditos</th><th>Estado</th></tr></thead>
+                <tbody>
+                  <tr><td>INF101</td><td>Programação Web</td><td>6</td><td><span class="badge-status aprovado">Activa</span></td></tr>
+                  <tr><td>INF102</td><td>Bases de Dados I</td><td>5</td><td><span class="badge-status aprovado">Activa</span></td></tr>
+                  <tr><td>INF103</td><td>Algoritmos e Prog.</td><td>6</td><td><span class="badge-status aprovado">Activa</span></td></tr>
+                  <tr><td>MAT101</td><td>Matemática Discreta</td><td>5</td><td><span class="badge-status aprovado">Activa</span></td></tr>
+                  <tr><td>ING101</td><td>Inglês Técnico</td><td>4</td><td><span class="badge-status aprovado">Activa</span></td></tr>
+                  <tr><td>EST101</td><td>Estatística</td><td>4</td><td><span class="badge-status aprovado">Activa</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const FONT = "'DM Sans', sans-serif";
+let charts = {};
+
+function makeChart(id, cfg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart(el, cfg);
+}
+
+function initOverviewChart() {
+  makeChart('chartRadar', {
+    type:'radar',
+    data:{
+      labels:['Prog. Web','Bases Dados','Algoritmos','Matemática','Inglês','Estatística'],
+      datasets:[{label:'Nota',data:[16,14,18,11,15,8.7],backgroundColor:'rgba(30,107,78,.15)',borderColor:'#1e6b4e',pointBackgroundColor:'#1e6b4e',pointRadius:5}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:0,max:20,ticks:{stepSize:5,font:{size:10},color:'#7a9387'},grid:{color:'rgba(0,0,0,.06)'},pointLabels:{font:{size:11,family:FONT},color:'#4a6358'}}},plugins:{legend:{display:false}}}
+  });
+}
+
+function initBoletimChart() {
+  makeChart('chartPie', {
+    type:'pie',
+    data:{labels:['Aprovado','Reprovado'],datasets:[{data:[5,1],backgroundColor:['#2e7d32','#d32f2f'],borderWidth:0,hoverOffset:8}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:FONT,size:11},color:'#4a6358',padding:12}}}}
+  });
+}
+
+function showSection(name, btn) {
+  document.querySelectorAll('.panel-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (name === 'boletim') setTimeout(initBoletimChart, 100);
+  closeSidebarMobile();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+function closeSidebarMobile() {
+  if (window.innerWidth <= 991) {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('open');
+  }
+}
+
+function showToast(msg, type='success') {
+  const c = document.getElementById('toastContainer');
+  const icons = {success:'fa-circle-check',error:'fa-circle-xmark',info:'fa-circle-info'};
+  const t = document.createElement('div');
+  t.className = 'toast-item '+(type!=='success'?type:'');
+  t.innerHTML = `<div class="toast-icon"><i class="fa-solid ${icons[type]}"></i></div><div><div class="toast-text">${msg}</div></div>`;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='all .3s';setTimeout(()=>t.remove(),300)},3200);
+}
+
+window.addEventListener('DOMContentLoaded', initOverviewChart);
+</script>
+</body>
+</html>
